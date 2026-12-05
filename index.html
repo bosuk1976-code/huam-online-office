@@ -164,6 +164,12 @@
   .tab[data-tab="dept"].on{ background:var(--mint); color:var(--mint-fg); }
   .tab[data-tab="cal"].on{ background:var(--sky); color:var(--sky-fg); }
   .tab[data-tab="data"].on{ background:var(--lav); color:var(--lav-fg); }
+  /* 이모지는 전용 폰트로 분리해야 한글과 폭이 어긋나지 않음 */
+  .e{
+    font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji','Android Emoji',sans-serif;
+    font-weight:400; font-size:1.02em; line-height:1; display:inline-block;
+    margin-right:5px; letter-spacing:0; transform:translateY(-.5px);
+  }
 
   /* ---------- 섹션 ---------- */
   .panel{ animation:rise .24s ease both; }
@@ -521,10 +527,10 @@
 
 <div class="wrap tabsbar">
   <nav class="tabs" role="tablist" aria-label="교무실 메뉴">
-    <button class="tab on" type="button" role="tab" data-tab="today" aria-selected="true">☀️ 매일·공지</button>
-    <button class="tab" type="button" role="tab" data-tab="dept" aria-selected="false">🗂️ 부서별</button>
-    <button class="tab" type="button" role="tab" data-tab="cal" aria-selected="false">📅 일정·시간표</button>
-    <button class="tab" type="button" role="tab" data-tab="data" aria-selected="false">📖 읽을거리·자료</button>
+    <button class="tab on" type="button" role="tab" data-tab="today" aria-selected="true"><span class="e">☀️</span>매일·공지</button>
+    <button class="tab" type="button" role="tab" data-tab="dept" aria-selected="false"><span class="e">🗂️</span>부서별</button>
+    <button class="tab" type="button" role="tab" data-tab="cal" aria-selected="false"><span class="e">📅</span>일정·시간표</button>
+    <button class="tab" type="button" role="tab" data-tab="data" aria-selected="false"><span class="e">📖</span>읽을거리·자료</button>
   </nav>
 </div>
 
@@ -728,38 +734,71 @@
       .catch(function(e){ if(timer) clearTimeout(timer); throw e; });
   }
 
-  function isHeader(r, first){
-    return r[0] === first || /^(구분|부서|날짜|번호)$/.test(r[0] || '');
+  function isHeader(r){
+    return /^(구분|부서|날짜|번호|작성일|분류|학년|교시)$/.test(String(r[0] || '').trim());
+  }
+
+  /* 시트/ gviz 날짜를 2026-12-08 형태로 */
+  function gvDate(s){
+    var v = String(s || '').trim();
+    var m = v.match(/^Date\((\d{4}),(\d{1,2}),(\d{1,2})/);
+    if(m) return m[1] + '-' + pad(Number(m[2]) + 1) + '-' + pad(m[3]);
+    m = v.match(/^(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})/);
+    if(m) return m[1] + '-' + pad(m[2]) + '-' + pad(m[3]);
+    m = v.match(/^(\d{1,2})[\/.\-](\d{1,2})\.?$/);
+    if(m) return '2026-' + pad(m[1]) + '-' + pad(m[2]);
+    return v;
+  }
+  function shortDate(s){
+    var full = gvDate(s);
+    var m = full.match(/^\d{4}-(\d{2})-(\d{2})$/);
+    return m ? m[1] + '/' + m[2] : String(s || '');
   }
 
   function sync(){
     var jobs = [
+      // 작성일 | 부서 | 공지 제목 | 전달 내용 | 비고
       gviz('공지·전달사항').then(function(rows){
-        var out = rows.filter(function(r){ return !isHeader(r, '구분') && r[1]; })
-          .map(function(r){ return { tag: r[0] || '공지', t: r[1], d: r[2] || '' }; });
+        var out = rows.filter(function(r){ return !isHeader(r) && r[2]; })
+          .map(function(r){
+            var desc = r[3] || '';
+            if(r[4]) desc = (desc ? desc + ' ' : '') + '(' + r[4] + ')';
+            return { tag: (r[1] || '공지').split(/[·\/]/)[0], t: r[2], d: desc };
+          });
         if(!out.length) throw new Error('empty');
         D.notices = out;
       }),
+      // 부서 | 업무명 | 마감일 | 상태 | 비고
       gviz('부서별 업무').then(function(rows){
-        var idx = {};
-        D.depts.forEach(function(d){ idx[d.name] = d.id; });
-        var out = rows.filter(function(r){ return !isHeader(r, '부서') && r[1]; })
+        var out = rows.filter(function(r){ return !isHeader(r) && r[1]; })
           .map(function(r){
-            return { dept: idx[r[0]] || 'yeongu', t: r[1], due: r[2] || '', s: (r[3] === '완료' ? 'done' : 'todo') };
+            var name = String(r[0] || '').replace(/\s/g, '');
+            var hit = D.depts.filter(function(d){ return name.indexOf(d.name) === 0 || d.name.indexOf(name) === 0; })[0];
+            return { dept: hit ? hit.id : 'yeongu', t: r[1], due: shortDate(r[2]),
+                     s: String(r[3] || '').indexOf('완료') === 0 ? 'done' : 'todo' };
           });
         if(!out.length) throw new Error('empty');
         D.tasks = out;
       }),
+      // 날짜 | 요일 | 일정명 | 시간·장소 | 담당 | 비고
       gviz('학교 일정').then(function(rows){
-        var out = rows.filter(function(r){ return !isHeader(r, '날짜') && r[1]; })
-          .map(function(r){ return { date: r[0] || '', label: (r[0] || '').slice(5).replace('-', '/'), t: r[1], m: r[2] || '' }; });
+        var out = rows.filter(function(r){ return !isHeader(r) && r[2]; })
+          .map(function(r){
+            var full = gvDate(r[0]);
+            return {
+              date: full,
+              label: shortDate(r[0]),
+              t: r[2],
+              m: [r[3], r[4], r[5]].filter(Boolean).join(' · ')
+            };
+          });
         if(!out.length) throw new Error('empty');
         D.events = out;
       }),
+      // 분류 | 자료명 | 설명 | 링크 | 비고
       gviz('자료·바로가기').then(function(rows){
-        var out = rows.filter(function(r){ return !isHeader(r, '구분') && r[1]; })
-          .map(function(r){ return { t: r[1], s: r[2] || '', u: r[3] || '' }; })
-          .filter(function(x){ return x.u; });
+        var out = rows.filter(function(r){ return !isHeader(r) && r[1] && /^https?:\/\//.test(String(r[3] || '')); })
+          .map(function(r){ return { t: r[1], s: r[2] || '', u: r[3] }; });
         if(!out.length) throw new Error('empty');
         D.links = out;
       })
