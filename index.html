@@ -374,7 +374,7 @@
 
   /* ---------- 시간표 그리드 ---------- */
   .ttwrap{ overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:4px; }
-  .tt{
+  .ttg{
     display:grid; gap:6px; min-width:520px;
     grid-template-columns:44px repeat(5,minmax(0,1fr));
   }
@@ -1130,7 +1130,7 @@
   function grid(periods, render, opt){
     opt = opt || {};
     var wrap = el('div', 'ttwrap');
-    var g = el('div', 'tt');
+    var g = el('div', 'ttg');
     // header
     g.appendChild(el('div', 'tt-h', '교시'));
     var td = todayDow();
