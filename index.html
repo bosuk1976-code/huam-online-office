@@ -1,0 +1,1413 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FAF6F1">
+<title>후암초 온라인 교무실</title>
+<style>
+  /* =========================================================
+     후암초 온라인 교무실 — 파스텔 교무실 대시보드
+     ========================================================= */
+  :root{
+    color-scheme: light dark;
+
+    --bg:#FAF6F1;
+    --bg-soft:#F3EBE2;
+    --card:#FFFFFF;
+    --card-2:#FFFDFA;
+    --ink:#3B3A42;
+    --ink-2:#6E6C7A;
+    --ink-3:#9C99A7;
+    --line:#EFE7DD;
+    --line-2:#E3D9CC;
+
+    --mint:#DFF3EA;   --mint-fg:#2C7A60;   --mint-deep:#3E9A7B;
+    --peach:#FFE6D8;  --peach-fg:#B75F39;
+    --lav:#E9E3FA;    --lav-fg:#6755A6;
+    --butter:#FFF3D0; --butter-fg:#9C7520;
+    --sky:#DEEFFA;    --sky-fg:#3B7196;
+    --rose:#FBE3E8;   --rose-fg:#B1546B;
+
+    --shadow:0 2px 3px rgba(96,76,54,.04), 0 14px 28px -20px rgba(96,76,54,.45);
+    --shadow-lg:0 4px 10px rgba(96,76,54,.05), 0 22px 40px -26px rgba(96,76,54,.5);
+    --r:20px;
+    --r-sm:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#14161A;
+      --bg-soft:#1B1E23;
+      --card:#1E2228;
+      --card-2:#22262D;
+      --ink:#E9EAEE;
+      --ink-2:#A9AEBA;
+      --ink-3:#7C828F;
+      --line:#2B3037;
+      --line-2:#3A4048;
+
+      --mint:#1E322B;   --mint-fg:#93CDB4;   --mint-deep:#5FB795;
+      --peach:#33241C;  --peach-fg:#E5A283;
+      --lav:#272238;    --lav-fg:#B7A8E8;
+      --butter:#322B18; --butter-fg:#E3C173;
+      --sky:#1B2A35;    --sky-fg:#9DC4DE;
+      --rose:#33222A;   --rose-fg:#E39CAC;
+
+      --shadow:0 1px 2px rgba(0,0,0,.4), 0 14px 28px -22px rgba(0,0,0,.9);
+      --shadow-lg:0 2px 6px rgba(0,0,0,.5), 0 22px 40px -26px rgba(0,0,0,1);
+    }
+  }
+
+  *{ box-sizing:border-box; }
+  [hidden]{ display:none !important; }
+
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 420px at 12% -8%, rgba(223,243,234,.75), transparent 60%),
+      radial-gradient(900px 380px at 92% -4%, rgba(255,230,216,.7), transparent 62%),
+      var(--bg);
+    padding:0 0 calc(40px + env(safe-area-inset-bottom));
+    -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+  }
+  @media (prefers-color-scheme: dark){
+    body{ background:
+      radial-gradient(1100px 400px at 12% -8%, rgba(50,90,74,.35), transparent 62%),
+      radial-gradient(900px 360px at 92% -4%, rgba(84,54,40,.3), transparent 62%),
+      var(--bg); }
+  }
+
+  .wrap{ width:100%; max-width:1080px; margin:0 auto; padding:0 16px; }
+  @media (min-width:760px){ .wrap{ padding:0 26px; } }
+
+  a{ color:inherit; }
+
+  /* ---------- 머리글 ---------- */
+  .hero{ padding-top:calc(18px + env(safe-area-inset-top)); }
+  .heroTop{ display:flex; align-items:flex-start; gap:14px; flex-wrap:wrap; }
+  .brand{ display:flex; align-items:center; gap:13px; min-width:0; flex:1 1 auto; }
+  .mark{
+    width:50px; height:50px; flex:0 0 auto; border-radius:18px;
+    display:grid; place-items:center;
+    background:linear-gradient(150deg,var(--mint) 0%,var(--sky) 55%,var(--lav) 100%);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.55), 0 10px 20px -14px rgba(70,70,90,.7);
+  }
+  .mark svg{ width:26px; height:26px; stroke:var(--mint-fg); }
+  @media (prefers-color-scheme: dark){ .mark svg{ stroke:var(--mint-fg); } }
+  h1{
+    margin:0; font-size:clamp(20px,5vw,25px); font-weight:800; letter-spacing:-.6px;
+  }
+  .sub{ margin:3px 0 0; font-size:12.5px; color:var(--ink-2); letter-spacing:-.1px; }
+
+  .heroActs{ display:flex; gap:8px; flex:0 0 auto; }
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    height:42px; padding:0 16px; border:0; border-radius:14px;
+    font:inherit; font-size:13.5px; font-weight:700; letter-spacing:-.2px;
+    color:#fff; background:var(--mint-deep); text-decoration:none; cursor:pointer;
+    box-shadow:0 10px 20px -14px rgba(62,154,123,.9);
+    transition:transform .12s ease, filter .12s ease;
+    -webkit-tap-highlight-color:transparent; white-space:nowrap;
+  }
+  .btn:hover{ filter:brightness(1.04); }
+  .btn:active{ transform:translateY(1px) scale(.995); }
+  .btn.soft{
+    background:var(--card); color:var(--ink-2); box-shadow:var(--shadow);
+    border:1px solid var(--line);
+  }
+  .btn.tiny{ height:34px; padding:0 12px; font-size:12.5px; border-radius:11px; }
+
+  /* ---------- 동기화 줄 ---------- */
+  .syncbar{
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+    margin-top:12px; padding:9px 14px;
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    font-size:12px; color:var(--ink-2); box-shadow:var(--shadow);
+  }
+  .dot{ width:8px; height:8px; border-radius:50%; background:var(--ink-3); flex:0 0 auto; }
+  .dot.ok{ background:var(--mint-deep); box-shadow:0 0 0 4px rgba(62,154,123,.14); }
+  .dot.warn{ background:#D9A54A; box-shadow:0 0 0 4px rgba(217,165,74,.16); }
+  .syncbar .sep{ width:1px; height:12px; background:var(--line-2); }
+  .syncbar b{ font-weight:700; color:var(--ink); }
+
+  /* ---------- 탭 ---------- */
+  .tabsbar{
+    position:sticky; top:0; z-index:40;
+    margin-top:12px; padding:8px 0 10px;
+    background:linear-gradient(var(--bg) 62%, rgba(250,246,241,0));
+  }
+  @media (prefers-color-scheme: dark){
+    .tabsbar{ background:linear-gradient(var(--bg) 62%, rgba(20,22,26,0)); }
+  }
+  .tabs{
+    display:flex; gap:6px; padding:6px;
+    background:var(--bg-soft); border:1px solid var(--line);
+    border-radius:18px; overflow-x:auto; scrollbar-width:none;
+  }
+  .tabs::-webkit-scrollbar{ display:none; }
+  .tab{
+    flex:1 0 auto; min-width:0;
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    height:42px; padding:0 12px; border:0; border-radius:13px;
+    background:transparent; font:inherit; font-size:13px; font-weight:700; letter-spacing:-.2px;
+    color:var(--ink-2); cursor:pointer; -webkit-tap-highlight-color:transparent;
+    transition:background .16s ease, color .16s ease, box-shadow .16s ease;
+  }
+  .tab:active{ transform:scale(.99); }
+  .tab.on{ background:var(--card); color:var(--ink); box-shadow:var(--shadow); }
+  .tab[data-tab="today"].on{ background:var(--butter); color:var(--butter-fg); }
+  .tab[data-tab="dept"].on{ background:var(--mint); color:var(--mint-fg); }
+  .tab[data-tab="cal"].on{ background:var(--sky); color:var(--sky-fg); }
+  .tab[data-tab="data"].on{ background:var(--lav); color:var(--lav-fg); }
+
+  /* ---------- 섹션 ---------- */
+  .panel{ animation:rise .24s ease both; }
+  @keyframes rise{ from{ opacity:0; transform:translateY(6px); } to{ opacity:1; transform:none; } }
+  @media (prefers-reduced-motion: reduce){ .panel{ animation:none; } }
+
+  .sechead{ display:flex; align-items:center; gap:9px; margin:22px 2px 10px; flex-wrap:wrap; }
+  .sechead:first-child{ margin-top:16px; }
+  .sechead h2{ margin:0; font-size:16.5px; font-weight:800; letter-spacing:-.4px; }
+  .sechead .cnt{ font-size:11.5px; color:var(--ink-3); font-weight:600; }
+  .sechead .spacer{ flex:1 1 auto; }
+
+  .card{
+    background:var(--card); border:1px solid var(--line);
+    border-radius:var(--r); box-shadow:var(--shadow);
+  }
+  .card + .card{ margin-top:10px; }
+
+  /* ---------- 매일 체크 ---------- */
+  .checkcard{ padding:16px 16px 12px; }
+  .checkrow{
+    display:flex; align-items:flex-start; gap:11px; padding:9px 2px;
+    border-top:1px dashed var(--line); cursor:pointer;
+  }
+  .checkrow:first-of-type{ border-top:0; }
+  .box{
+    width:24px; height:24px; flex:0 0 auto; margin-top:1px;
+    border-radius:8px; border:1.8px solid var(--line-2); background:transparent;
+    display:grid; place-items:center; transition:background .15s ease, border-color .15s ease;
+  }
+  .box svg{ width:14px; height:14px; stroke:#fff; opacity:0; transition:opacity .15s ease; }
+  .checkrow.on .box{ background:var(--mint-deep); border-color:var(--mint-deep); }
+  .checkrow.on .box svg{ opacity:1; }
+  .checkrow .lbl{ font-size:14px; letter-spacing:-.2px; line-height:1.45; }
+  .checkrow .lbl small{ display:block; font-size:11.5px; color:var(--ink-3); margin-top:2px; letter-spacing:0; }
+  .checkrow.on .lbl{ color:var(--ink-3); text-decoration:line-through; text-decoration-color:var(--line-2); }
+  .checkfoot{
+    display:flex; align-items:center; gap:8px; margin-top:10px; padding-top:10px;
+    border-top:1px solid var(--line); font-size:11.5px; color:var(--ink-3);
+  }
+  .mini{ height:6px; flex:1 1 auto; border-radius:99px; background:var(--bg-soft); overflow:hidden; }
+  .mini i{ display:block; height:100%; width:0; border-radius:99px; background:var(--mint-deep); transition:width .3s ease; }
+
+  /* ---------- 공지 카드 ---------- */
+  .notice{
+    position:relative; padding:15px 16px 14px 17px;
+    background:var(--card); border:1px solid var(--line); border-radius:var(--r-sm);
+    box-shadow:var(--shadow); overflow:hidden;
+  }
+  .notice::before{
+    content:''; position:absolute; left:0; top:12px; bottom:12px; width:4px;
+    border-radius:0 4px 4px 0; background:var(--peach);
+  }
+  .notice[data-tag="교육과정"]::before{ background:var(--mint); }
+  .notice[data-tag="학교평가"]::before{ background:var(--sky); }
+  .notice[data-tag="예산"]::before{ background:var(--butter); }
+  .notice[data-tag="시간표"]::before{ background:var(--lav); }
+  .ntop{ display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+  .tagchip{
+    font-size:10.5px; font-weight:800; letter-spacing:.02em; padding:3px 8px; border-radius:7px;
+    background:var(--peach); color:var(--peach-fg);
+  }
+  .tagchip.t-교육과정{ background:var(--mint); color:var(--mint-fg); }
+  .tagchip.t-학교평가{ background:var(--sky); color:var(--sky-fg); }
+  .tagchip.t-예산{ background:var(--butter); color:var(--butter-fg); }
+  .tagchip.t-시간표{ background:var(--lav); color:var(--lav-fg); }
+  .ntitle{ font-size:14.5px; font-weight:800; letter-spacing:-.3px; margin:8px 0 0; line-height:1.42; }
+  .ndesc{ margin:6px 0 0; font-size:13px; color:var(--ink-2); line-height:1.6; letter-spacing:-.1px; }
+
+  .grid2{ display:grid; gap:10px; grid-template-columns:1fr; }
+  @media (min-width:720px){ .grid2{ grid-template-columns:1fr 1fr; } }
+
+  /* ---------- 부서 칩 ---------- */
+  .chips{ display:flex; gap:7px; flex-wrap:wrap; margin:2px 0 12px; }
+  .chip{
+    height:36px; padding:0 13px; border-radius:12px;
+    border:1px solid var(--line); background:var(--card); color:var(--ink-2);
+    font:inherit; font-size:12.5px; font-weight:700; letter-spacing:-.2px;
+    cursor:pointer; -webkit-tap-highlight-color:transparent; white-space:nowrap;
+    transition:background .14s ease, color .14s ease, border-color .14s ease;
+  }
+  .chip:hover{ border-color:var(--line-2); }
+  .chip.on{ background:var(--mint); border-color:transparent; color:var(--mint-fg); }
+  .chip.sm{ height:32px; padding:0 11px; font-size:12px; border-radius:10px; }
+  .chip.sm.on{ background:var(--sky); color:var(--sky-fg); }
+
+  .deptcard{ padding:15px 16px; display:flex; gap:12px; align-items:flex-start; flex-wrap:wrap; }
+  .deptemoji{
+    width:42px; height:42px; flex:0 0 auto; border-radius:14px; display:grid; place-items:center;
+    background:var(--mint); font-size:20px;
+  }
+  .deptcard h3{ margin:0; font-size:15.5px; font-weight:800; letter-spacing:-.3px; }
+  .deptcard p{ margin:3px 0 0; font-size:12.5px; color:var(--ink-2); }
+  .deptcard .acts{ margin-left:auto; display:flex; gap:6px; flex-wrap:wrap; }
+
+  /* ---------- 업무 ---------- */
+  .tasklist{ margin-top:10px; }
+  .trow{
+    display:flex; gap:11px; align-items:flex-start;
+    padding:12px 13px; background:var(--card); border:1px solid var(--line);
+    border-radius:var(--r-sm); box-shadow:var(--shadow);
+  }
+  .trow + .trow{ margin-top:8px; }
+  .trow.done{ opacity:.62; }
+  .trow.done .tt{ text-decoration:line-through; text-decoration-color:var(--line-2); }
+  .tick{
+    width:24px; height:24px; flex:0 0 auto; margin-top:1px; border-radius:50%;
+    border:1.8px solid var(--line-2); background:transparent; cursor:pointer;
+    display:grid; place-items:center; -webkit-tap-highlight-color:transparent;
+    transition:background .15s ease, border-color .15s ease;
+  }
+  .tick svg{ width:13px; height:13px; stroke:#fff; opacity:0; transition:opacity .15s ease; }
+  .trow.done .tick{ background:var(--mint-deep); border-color:var(--mint-deep); }
+  .trow.done .tick svg{ opacity:1; }
+  .tbody{ flex:1 1 auto; min-width:0; }
+  .tt{ font-size:13.8px; line-height:1.45; letter-spacing:-.2px; font-weight:600; }
+  .tmeta{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-top:7px; }
+  .pill{
+    font-size:10.5px; font-weight:700; padding:3px 8px; border-radius:7px;
+    background:var(--bg-soft); color:var(--ink-2);
+  }
+  .pill.due{ background:transparent; border:1px solid var(--line-2); color:var(--ink-3); }
+  .pill.due.hot{ background:var(--rose); border-color:transparent; color:var(--rose-fg); }
+  .pill.done{ background:var(--mint); color:var(--mint-fg); }
+  .progress{ display:flex; align-items:center; gap:10px; font-size:12px; color:var(--ink-2); margin:6px 2px 0; }
+
+  /* ---------- 일정 ---------- */
+  .tl{ position:relative; padding-left:0; }
+  .ev{
+    display:flex; gap:11px; align-items:flex-start;
+    padding:11px 13px 11px 12px; background:var(--card);
+    border:1px solid var(--line); border-radius:var(--r-sm); box-shadow:var(--shadow);
+  }
+  .ev + .ev{ margin-top:8px; }
+  .ev.past{ opacity:.5; }
+  .dt{
+    flex:0 0 52px; text-align:center; padding:5px 0 4px;
+    background:var(--sky); color:var(--sky-fg); border-radius:11px;
+    font-size:12px; font-weight:800; letter-spacing:-.3px; line-height:1.25;
+  }
+  .dt small{ display:block; font-size:9.5px; font-weight:700; opacity:.75; }
+  .evbody{ min-width:0; flex:1 1 auto; }
+  .evt{ font-size:13.8px; font-weight:700; letter-spacing:-.2px; line-height:1.42; }
+  .evm{ margin:4px 0 0; font-size:11.8px; color:var(--ink-2); }
+  .dday{
+    flex:0 0 auto; align-self:center; font-size:10.5px; font-weight:800; padding:4px 8px; border-radius:8px;
+    background:var(--bg-soft); color:var(--ink-3);
+  }
+  .dday.soon{ background:var(--butter); color:var(--butter-fg); }
+  .dday.today{ background:var(--mint); color:var(--mint-fg); }
+
+  /* ---------- 시간표 원본 카드 ---------- */
+  .sourcecard{
+    position:relative; overflow:hidden;
+    padding:18px 18px 16px;
+    background:
+      radial-gradient(420px 200px at 100% 0%, rgba(233,227,250,.9), transparent 70%),
+      radial-gradient(360px 200px at 0% 100%, rgba(223,243,234,.9), transparent 70%),
+      var(--card);
+    border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow-lg);
+  }
+  @media (prefers-color-scheme: dark){
+    .sourcecard{ background:
+      radial-gradient(420px 200px at 100% 0%, rgba(52,44,74,.8), transparent 70%),
+      radial-gradient(360px 200px at 0% 100%, rgba(33,54,46,.9), transparent 70%),
+      var(--card); }
+  }
+  .srctop{ display:flex; align-items:flex-start; gap:10px; flex-wrap:wrap; }
+  .srctitle{ margin:0; font-size:16px; font-weight:800; letter-spacing:-.4px; }
+  .srctitle span{ font-size:11px; font-weight:800; color:var(--lav-fg); background:var(--lav); padding:3px 8px; border-radius:7px; margin-left:6px; vertical-align:2px; }
+  .srcdesc{ margin:7px 0 0; font-size:12.8px; color:var(--ink-2); line-height:1.62; letter-spacing:-.1px; }
+  .srclist{ margin:10px 0 0; padding:0; list-style:none; display:grid; gap:6px; }
+  .srclist li{
+    display:flex; gap:8px; align-items:flex-start; font-size:12.5px; color:var(--ink-2); line-height:1.5;
+  }
+  .srclist b{ color:var(--ink); font-weight:700; }
+  .step{
+    flex:0 0 auto; width:18px; height:18px; margin-top:1px; border-radius:6px;
+    background:var(--card); border:1px solid var(--line-2); color:var(--ink-3);
+    font-size:10.5px; font-weight:800; display:grid; place-items:center;
+  }
+  .srcacts{ display:flex; gap:7px; flex-wrap:wrap; margin-top:14px; }
+
+  /* ---------- 시간표 탭 전환 ---------- */
+  .seg{
+    display:flex; gap:5px; padding:5px; margin:12px 0 12px;
+    background:var(--bg-soft); border:1px solid var(--line); border-radius:16px;
+    overflow-x:auto; scrollbar-width:none;
+  }
+  .seg::-webkit-scrollbar{ display:none; }
+  .seg button{
+    flex:1 0 auto; height:38px; padding:0 13px; border:0; border-radius:11px;
+    background:transparent; color:var(--ink-2); font:inherit; font-size:12.5px; font-weight:700;
+    letter-spacing:-.2px; cursor:pointer; white-space:nowrap; -webkit-tap-highlight-color:transparent;
+    transition:background .15s ease, color .15s ease, box-shadow .15s ease;
+  }
+  .seg button.on{ background:var(--card); color:var(--ink); box-shadow:var(--shadow); }
+  .seg button.on[data-v="period"]{ background:var(--sky); color:var(--sky-fg); }
+  .seg button.on[data-v="class"]{ background:var(--mint); color:var(--mint-fg); }
+  .seg button.on[data-v="room"]{ background:var(--peach); color:var(--peach-fg); }
+  .seg button.on[data-v="staff"]{ background:var(--lav); color:var(--lav-fg); }
+
+  /* ---------- 시간표 그리드 ---------- */
+  .ttwrap{ overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:4px; }
+  .tt{
+    display:grid; gap:6px; min-width:520px;
+    grid-template-columns:44px repeat(5,minmax(0,1fr));
+  }
+  .tt-h{
+    display:grid; place-items:center; height:34px; border-radius:10px;
+    font-size:11.5px; font-weight:800; color:var(--ink-2); background:var(--bg-soft);
+  }
+  .tt-h.today{ background:var(--butter); color:var(--butter-fg); }
+  .tt-p{
+    display:grid; place-items:center; border-radius:10px; background:var(--bg-soft);
+    font-size:11px; font-weight:800; color:var(--ink-3); line-height:1.2; text-align:center;
+  }
+  .tt-p small{ display:block; font-size:8.5px; font-weight:700; opacity:.8; }
+  .cell{
+    position:relative; min-height:52px; border-radius:12px; padding:7px 7px 6px;
+    background:var(--card-2); border:1px solid var(--line);
+    display:flex; flex-direction:column; justify-content:center; gap:2px;
+    font-size:13px; font-weight:800; letter-spacing:-.3px; line-height:1.2;
+    color:var(--ink); word-break:keep-all;
+  }
+  .cell.empty{ background:transparent; border:1px dashed var(--line); }
+  .cell em{
+    font-style:normal; font-size:9.5px; font-weight:700; letter-spacing:0;
+    color:var(--ink-3);
+  }
+  .cell .badge{
+    position:absolute; top:5px; right:6px; font-size:9px; font-weight:800; letter-spacing:0;
+    padding:1px 5px; border-radius:6px; background:rgba(0,0,0,.055); color:var(--ink-2);
+  }
+  @media (prefers-color-scheme: dark){ .cell .badge{ background:rgba(255,255,255,.1); } }
+  .c-kor{ background:#E7F4EC; border-color:#D4E9DC; color:#2F7D62; }
+  .c-mat{ background:#E4EFFA; border-color:#D2E3F3; color:#3B7196; }
+  .c-eng{ background:#EDE8FB; border-color:#DDD5F5; color:#6755A6; }
+  .c-sci{ background:#E1F5F1; border-color:#CDEAE4; color:#2B7A75; }
+  .c-soc{ background:#FFEDE3; border-color:#F8DCCD; color:#B75F39; }
+  .c-mor{ background:#F5F0E3; border-color:#EADFC8; color:#8A6C33; }
+  .c-pe { background:#FCE6EA; border-color:#F7D5DB; color:#B1546B; }
+  .c-mus{ background:#F7E9FB; border-color:#EEDAF6; color:#8A57A0; }
+  .c-art{ background:#FFE9DC; border-color:#F9DAC8; color:#B9764A; }
+  .c-sil{ background:#EAF3E4; border-color:#DBEBCF; color:#567F3E; }
+  .c-chg{ background:#FFF6D9; border-color:#F7ECC0; color:#9C7520; }
+  .c-els{ background:#EFEAFB; border-color:#E0D8F7; color:#6D5FA8; }
+  .c-etc{ background:var(--card-2); color:var(--ink); }
+  @media (prefers-color-scheme: dark){
+    .c-kor{ background:#1E322B; border-color:#274236; color:#93CDB4; }
+    .c-mat{ background:#1B2A35; border-color:#253A48; color:#9DC4DE; }
+    .c-eng{ background:#272238; border-color:#342D4C; color:#B7A8E8; }
+    .c-sci{ background:#1B302E; border-color:#244140; color:#8FD0C9; }
+    .c-soc{ background:#33241C; border-color:#463125; color:#E5A283; }
+    .c-mor{ background:#302A1C; border-color:#443B27; color:#D9BE84; }
+    .c-pe { background:#33222A; border-color:#472F39; color:#E39CAC; }
+    .c-mus{ background:#2E2238; border-color:#412F4F; color:#C79FE0; }
+    .c-art{ background:#332620; border-color:#46342B; color:#E4A482; }
+    .c-sil{ background:#23301E; border-color:#2F4128; color:#AFCE97; }
+    .c-chg{ background:#322B18; border-color:#463D22; color:#E3C173; }
+    .c-els{ background:#272338; border-color:#372F4E; color:#B7A8E8; }
+  }
+  .ttnote{ margin:11px 2px 0; font-size:11.5px; color:var(--ink-3); line-height:1.6; }
+
+  /* ---------- 시정표 ---------- */
+  .sched{ display:grid; gap:6px; grid-template-columns:1fr; }
+  .schedrow{
+    display:flex; align-items:center; gap:10px; padding:10px 13px;
+    background:var(--card); border:1px solid var(--line); border-radius:12px;
+  }
+  .schedrow.big{ background:var(--sky); border-color:transparent; }
+  .schedrow.meal{ background:var(--peach); border-color:transparent; }
+  .schedrow b{ font-size:13.5px; font-weight:800; letter-spacing:-.2px; flex:0 0 62px; }
+  .schedrow .tm{
+    font-family:'SF Mono',ui-monospace,monospace; font-size:12.5px; font-weight:700; letter-spacing:-.3px;
+  }
+  .schedrow small{ margin-left:auto; font-size:11px; color:var(--ink-3); }
+  .hourtable{ display:grid; grid-template-columns:76px repeat(5,1fr); gap:5px; margin-top:12px; }
+  .hourtable div{
+    display:grid; place-items:center; height:34px; border-radius:9px;
+    background:var(--card); border:1px solid var(--line); font-size:12.5px; font-weight:700;
+  }
+  .hourtable .hd{ background:var(--bg-soft); color:var(--ink-2); font-size:11.5px; border-color:transparent; }
+  .hourtable .gd{ background:var(--lav); color:var(--lav-fg); border-color:transparent; font-size:11.5px; }
+
+  /* ---------- 자료 ---------- */
+  .links{ display:grid; gap:10px; grid-template-columns:1fr; }
+  @media (min-width:700px){ .links{ grid-template-columns:1fr 1fr; } }
+  .linkcard{
+    display:flex; align-items:center; gap:12px; padding:13px 14px;
+    background:var(--card); border:1px solid var(--line); border-radius:var(--r-sm);
+    box-shadow:var(--shadow); text-decoration:none;
+    transition:transform .12s ease, border-color .14s ease;
+  }
+  .linkcard:hover{ border-color:var(--line-2); transform:translateY(-1px); }
+  .licon{
+    width:38px; height:38px; flex:0 0 auto; border-radius:12px; display:grid; place-items:center;
+    background:var(--lav); color:var(--lav-fg); font-size:17px;
+  }
+  .licon.mint{ background:var(--mint); color:var(--mint-fg); }
+  .licon.sky{ background:var(--sky); color:var(--sky-fg); }
+  .licon.peach{ background:var(--peach); color:var(--peach-fg); }
+  .licon.butter{ background:var(--butter); color:var(--butter-fg); }
+  .lbody{ min-width:0; }
+  .lbody b{ display:block; font-size:13.6px; font-weight:700; letter-spacing:-.2px; color:var(--ink); }
+  .lbody small{ display:block; margin-top:2px; font-size:11.5px; color:var(--ink-3); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+  /* ---------- 바닥 ---------- */
+  .foot{ margin:30px 0 0; text-align:center; font-size:11px; color:var(--ink-3); line-height:1.7; }
+  .foot b{ color:var(--ink-2); }
+
+  .emptybox{
+    border:1.5px dashed var(--line-2); border-radius:var(--r-sm);
+    padding:22px 16px; text-align:center; font-size:12.5px; color:var(--ink-3); line-height:1.6;
+  }
+
+  .toast{
+    position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); z-index:90;
+    transform:translate(-50%,10px); opacity:0; pointer-events:none;
+    padding:10px 16px; border-radius:999px; background:var(--ink); color:var(--bg);
+    font-size:12.5px; font-weight:700; white-space:nowrap;
+    transition:opacity .2s ease, transform .2s ease;
+  }
+  .toast.show{ opacity:1; transform:translate(-50%,0); }
+</style>
+</head>
+<body>
+
+<div class="wrap hero">
+  <div class="heroTop">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4.5" width="18" height="12.5" rx="2.4"></rect>
+          <path d="M7.5 10.5h5M7.5 13.5h8M12 17v3.5M9 20.5h6"></path>
+        </svg>
+      </div>
+      <div style="min-width:0">
+        <h1>후암초 온라인 교무실</h1>
+        <p class="sub" id="todayLine">오늘</p>
+      </div>
+    </div>
+    <div class="heroActs">
+      <a class="btn" id="sheetBtn" target="_blank" rel="noopener">✏️ 구글 시트에서 수정하기</a>
+    </div>
+  </div>
+
+  <div class="syncbar">
+    <span class="dot" id="syncDot"></span>
+    <span id="syncText"><b>구글 시트</b> 확인 중…</span>
+    <span class="sep"></span>
+    <span>시간표 원본 <b id="ttUpdated">–</b> 기준</span>
+  </div>
+</div>
+
+<div class="wrap tabsbar">
+  <nav class="tabs" role="tablist" aria-label="교무실 메뉴">
+    <button class="tab on" type="button" role="tab" data-tab="today" aria-selected="true">☀️ 매일·공지</button>
+    <button class="tab" type="button" role="tab" data-tab="dept" aria-selected="false">🗂️ 부서별</button>
+    <button class="tab" type="button" role="tab" data-tab="cal" aria-selected="false">📅 일정·시간표</button>
+    <button class="tab" type="button" role="tab" data-tab="data" aria-selected="false">📖 읽을거리·자료</button>
+  </nav>
+</div>
+
+<main class="wrap">
+
+  <!-- ============ 매일·공지 ============ -->
+  <section class="panel" id="p-today" role="tabpanel" aria-label="매일 아침 체크와 공지">
+    <div class="sechead">
+      <h2>☀️ 매일 아침 3분 체크</h2>
+      <span class="cnt" id="checkCnt"></span>
+    </div>
+    <div class="card checkcard" id="checkCard"></div>
+    <div class="sechead"><h2>🔔 핵심 공지</h2><span class="cnt" id="noticeCnt"></span></div>
+    <div class="grid2" id="noticeList"></div>
+
+    <div class="sechead"><h2>📌 이번 주</h2><span class="spacer"></span><span class="cnt">12월 확정 일정</span></div>
+    <div id="weekList"></div>
+  </section>
+
+  <!-- ============ 부서별 ============ -->
+  <section class="panel" id="p-dept" role="tabpanel" aria-label="부서별 업무" hidden>
+    <div class="sechead">
+      <h2>🗂️ 부서별 업무</h2>
+      <span class="cnt" id="deptCnt"></span>
+      <span class="spacer"></span>
+      <span class="cnt">협의록 7개 부서 · 27개 업무</span>
+    </div>
+    <div class="chips" id="deptChips" role="group" aria-label="부서 선택"></div>
+    <div class="card deptcard" id="deptCard"></div>
+    <div class="progress">
+      <span id="progText">전체</span>
+      <span class="mini"><i id="progBar"></i></span>
+    </div>
+    <div class="tasklist" id="taskList"></div>
+  </section>
+
+  <!-- ============ 일정·시간표 ============ -->
+  <section class="panel" id="p-cal" role="tabpanel" aria-label="일정과 시간표" hidden>
+
+    <div class="sechead">
+      <h2>🕘 시간표</h2>
+      <span class="spacer"></span>
+      <span class="cnt">반별 · 특별실 · 교담 · 시정표</span>
+    </div>
+
+    <div class="sourcecard">
+      <div class="srctop">
+        <h3 class="srctitle" id="srcTitle">교과·특별실 학급연동 기초 시간표<span>한 파일에서 연동</span></h3>
+      </div>
+      <p class="srcdesc">
+        연구부 <b>신학년준비기간 자료</b> 폴더의 원본 시트입니다. 한 곳만 고치면 나머지가 따라 움직여요.
+      </p>
+      <ul class="srclist">
+        <li><span class="step">1</span><span><b>1. 기초시간표(원본)</b> — 반별 과목·교시·특별실을 입력하는 유일한 입력칸</span></li>
+        <li><span class="step">2</span><span><b>2. 학급별 시간표(자동)</b> — 기초에 입력하면 13개 반 시간표로 자동 반영</span></li>
+        <li><span class="step">3</span><span><b>3. 특별실 시간표</b> — 도서실·과학실·AI코딩실·강당·미술실 등 어느 반이 쓰는지</span></li>
+        <li><span class="step">4</span><span><b>4~7. 교과·강사 시간표</b> — 교과전담·원어민·문예체·협력강사 시간표</span></li>
+      </ul>
+      <div class="srcacts">
+        <a class="btn" id="ttOpen" target="_blank" rel="noopener">📄 원본 시트 열기</a>
+        <a class="btn soft" id="ttFolder" target="_blank" rel="noopener">📂 신학년준비기간 폴더</a>
+      </div>
+    </div>
+
+    <div class="seg" role="tablist" aria-label="시간표 종류">
+      <button type="button" class="on" data-v="period" role="tab" aria-selected="true">🕘 시정표</button>
+      <button type="button" data-v="class" role="tab" aria-selected="false">🏫 반별 시간표</button>
+      <button type="button" data-v="room" role="tab" aria-selected="false">🚪 특별실 시간표</button>
+      <button type="button" data-v="staff" role="tab" aria-selected="false">👩‍🏫 교담 시간표</button>
+    </div>
+
+    <div class="card" style="padding:14px">
+      <div id="ttPeriod"></div>
+      <div id="ttClass" hidden></div>
+      <div id="ttRoom" hidden></div>
+      <div id="ttStaff" hidden></div>
+      <p class="ttnote" id="ttNote"></p>
+    </div>
+
+    <div class="sechead"><h2>📅 12월 확정 일정</h2><span class="cnt" id="eventCnt"></span></div>
+    <div id="eventList"></div>
+  </section>
+
+  <!-- ============ 읽을거리·자료 ============ -->
+  <section class="panel" id="p-data" role="tabpanel" aria-label="읽을거리와 자료" hidden>
+    <div class="sechead"><h2>🕘 시간표 원본</h2><span class="spacer"></span><span class="cnt">먼저 챙기는 자료</span></div>
+    <div class="sourcecard">
+      <div class="srctop">
+        <h3 class="srctitle" id="srcTitle2">교과·특별실 학급연동 기초 시간표<span>반별·특별실·교담 연동</span></h3>
+      </div>
+      <p class="srcdesc">
+        반별 시간표 · 특별실 시간표 · 교과전담 시간표가 한 파일에서 서로 연결되어 있습니다.
+        <b>‘일정·시간표’ 탭</b>에서 화면으로 바로 볼 수 있어요.
+      </p>
+      <div class="srcacts">
+        <a class="btn" id="ttOpen2" target="_blank" rel="noopener">📄 원본 시트 열기</a>
+        <button class="btn soft" type="button" id="goCal">📅 시간표 화면으로</button>
+      </div>
+    </div>
+
+    <div class="sechead"><h2>📖 읽을거리</h2><span class="cnt">6종</span></div>
+    <div class="links" id="readingList"></div>
+
+    <div class="sechead"><h2>📂 자주 찾는 자료·바로가기</h2><span class="cnt" id="linkCnt"></span></div>
+    <div class="links" id="linkList"></div>
+  </section>
+
+  <footer class="foot">
+    <p><b>후암초 온라인 교무실</b> · 2026학년도 2학기</p>
+    <p>개인 연락처·비밀번호 같은 민감 정보는 넣지 않았습니다 · 시간표는 원본 시트 내용을 그대로 옮겨 왔습니다</p>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* =========================================================
+     데이터 — 오늘 구글 드라이브 원본에서 추출한 실제 내용
+     ========================================================= */
+  var D = {"updated":"2026-12-06","sheet":{"id":"1N3IfMsm6uSWDRNTxaSFG9VSqoNJGNWY3T8D6kV9acfg","url":"https://docs.google.com/spreadsheets/d/1N3IfMsm6uSWDRNTxaSFG9VSqoNJGNWY3T8D6kV9acfg/edit"},"timetableSource":{"id":"13uOtqRPE4feXA8MYkHPjorOF6zdOcI6nQ2WYQlChnVE","url":"https://docs.google.com/spreadsheets/d/13uOtqRPE4feXA8MYkHPjorOF6zdOcI6nQ2WYQlChnVE/edit","folder":"https://drive.google.com/drive/folders/1TmM5qJe-W1SO78Kd52n9hxvlzT9Fas8s","name":"05. 2026 교과특별실 학급연동 기초 시간표 (2.12 입력용)","updated":"2026-11-30"},"classes":[{"id":"1-1","name":"1학년 1반","grade":1,"periods":[{"p":1,"days":{"월":"국","화":"창","수":"수","목":"국","금":"국"}},{"p":2,"days":{"월":"수","화":"창","수":"즐","목":"창","금":"국"}},{"p":3,"days":{"월":"바","화":"국","수":"슬","목":"즐","금":"체 (지)"}},{"p":4,"days":{"월":"슬","화":"수","수":"슬","목":"즐","금":"즐"}},{"p":5,"days":{"수":"국","목":"수","금":"바"}},{"p":6,"days":{}},{"p":7,"days":{}}]},{"id":"1-2","name":"1학년 2반","grade":1,"periods":[{"p":1,"days":{"월":"수","화":"창","수":"즐 (체)","목":"즐 (미)","금":"국"}},{"p":2,"days":{"월":"바","화":"국 (도)","수":"바","목":"즐 (미)","금":"즐"}},{"p":3,"days":{"월":"국","화":"국","수":"국","목":"국 (도)","금":"슬"}},{"p":4,"days":{"월":"창","화":"수","수":"슬","목":"수","금":"즐 (체.지)"}},{"p":5,"days":{"수":"수","목":"슬","금":"창"}},{"p":6,"days":{}},{"p":7,"days":{}}]},{"id":"2-1","name":"2학년 1반","grade":2,"periods":[{"p":1,"days":{"월":"국","화":"즐 (체.지)","수":"창 (도)","목":"수","금":"국"}},{"p":2,"days":{"월":"즐 (체)","화":"바","수":"수","목":"국","금":"슬"}},{"p":3,"days":{"월":"국","화":"수","수":"즐 (미)","목":"즐","금":"수"}},{"p":4,"days":{"월":"창","화":"국","수":"즐 (미)","목":"슬","금":"슬 (도)"}},{"p":5,"days":{"수":"국","목":"바","금":"창"}},{"p":6,"days":{}},{"p":7,"days":{}}]},{"id":"2-2","name":"2학년 2반","grade":2,"periods":[{"p":1,"days":{"월":"창","화":"수","수":"즐 (미)","목":"국","금":"슬"}},{"p":2,"days":{"월":"국 (도)","화":"즐 (체.지)","수":"즐 (미)","목":"수","금":"국"}},{"p":3,"days":{"월":"즐 (체)","화":"즐","수":"국","목":"바","금":"수"}},{"p":4,"days":{"월":"바","화":"국","수":"수","목":"슬","금":"슬"}},{"p":5,"days":{"수":"창","목":"국 (도)","금":"창"}},{"p":6,"days":{}},{"p":7,"days":{}}]},{"id":"3-1","name":"3학년 1반","grade":3,"periods":[{"p":1,"days":{"월":"창","화":"사","수":"국","목":"영","금":"미"}},{"p":2,"days":{"월":"영","화":"수","수":"국","목":"과","금":"미"}},{"p":3,"days":{"월":"과","화":"국 (도)","수":"체","목":"국","금":"수"}},{"p":4,"days":{"월":"음","화":"과","수":"수","목":"국","금":"음"}},{"p":5,"days":{"월":"수","화":"도","수":"사 (교)","목":"체 (지)","금":"국 (도)"}},{"p":6,"days":{"화":"창"}},{"p":7,"days":{}}]},{"id":"3-2","name":"3학년 2반","grade":3,"periods":[{"p":1,"days":{"월":"국","화":"영","수":"음","목":"국","금":"국"}},{"p":2,"days":{"월":"수","화":"과","수":"국","목":"영","금":"사"}},{"p":3,"days":{"월":"수","화":"체 (지)","수":"국","목":"수","금":"미"}},{"p":4,"days":{"월":"과","화":"도","수":"체","목":"체","금":"미"}},{"p":5,"days":{"월":"사","화":"창","수":"사","목":"과","금":"음"}},{"p":6,"days":{"화":"창"}},{"p":7,"days":{}}]},{"id":"4-1","name":"4학년 1반","grade":4,"periods":[{"p":1,"days":{"월":"미","화":"창","수":"과","목":"수","금":"국"}},{"p":2,"days":{"월":"미","화":"영","수":"영","목":"사","금":"사 (코)"}},{"p":3,"days":{"월":"음","화":"국","수":"수","목":"도","금":"과"}},{"p":4,"days":{"월":"체","화":"창","수":"사","목":"체 (지)","금":"수"}},{"p":5,"days":{"월":"국","화":"국","수":"사","목":"국","금":"음"}},{"p":6,"days":{"화":"과"}},{"p":7,"days":{}}]},{"id":"4-2","name":"4학년 2반","grade":4,"periods":[{"p":1,"days":{"월":"음","화":"과","수":"영","목":"창","금":"처"}},{"p":2,"days":{"월":"국","화":"수","수":"국","목":"국","금":"수"}},{"p":3,"days":{"월":"미","화":"영","수":"국","목":"체 (지)","금":"국"}},{"p":4,"days":{"월":"미","화":"창 (도)","수":"수","목":"도","금":"과"}},{"p":5,"days":{"월":"체","화":"국","수":"사","목":"사","금":"음"}},{"p":6,"days":{"화":"과","목":"```"}},{"p":7,"days":{}}]},{"id":"5-1","name":"5학년 1반","grade":5,"periods":[{"p":1,"days":{"월":"창","화":"국","수":"미","목":"국","금":"도"}},{"p":2,"days":{"월":"수","화":"수","수":"미","목":"수","금":"과"}},{"p":3,"days":{"월":"국","화":"영","수":"실","목":"영","금":"실"}},{"p":4,"days":{"월":"과","화":"체 (지)","수":"국","목":"음","금":"영"}},{"p":5,"days":{"월":"국","화":"사","수":"음","목":"사","금":"체"}},{"p":6,"days":{"월":"창","화":"과","수":"수","목":"사"}},{"p":7,"days":{}}]},{"id":"5-2","name":"5학년 2반","grade":5,"periods":[{"p":1,"days":{"월":"수","화":"수","수":"수","목":"체 (지)","금":"과"}},{"p":2,"days":{"월":"창","화":"사","수":"국","목":"실","금":"도"}},{"p":3,"days":{"월":"국","화":"사","수":"미","목":"국","금":"영"}},{"p":4,"days":{"월":"국","화":"창","수":"미","목":"도","금":"실"}},{"p":5,"days":{"월":"과","화":"과","수":"영","목":"영","금":"사"}},{"p":6,"days":{"월":"체","화":"음","수":"음","목":"수"}},{"p":7,"days":{}}]},{"id":"5-3","name":"5학년 3반","grade":5,"periods":[{"p":1,"days":{"월":"체","화":"미","수":"국","목":"수","금":"국"}},{"p":2,"days":{"월":"사","화":"미","수":"음","목":"체 (지)","금":"영"}},{"p":3,"days":{"월":"창","화":"국","수":"사","목":"실","금":"도"}},{"p":4,"days":{"월":"국 (도)","화":"과","수":"수","목":"영","금":"수"}},{"p":5,"days":{"월":"영","화":"수","수":"과","목":"국","금":"실"}},{"p":6,"days":{"월":"과","화":"음","수":"창","목":"사"}},{"p":7,"days":{}}]},{"id":"6-1","name":"6학년 1반","grade":6,"periods":[{"p":1,"days":{"월":"국","화":"국","수":"사","목":"창","금":"도"}},{"p":2,"days":{"월":"창","화":"수","수":"과","목":"음","금":"체 (지)"}},{"p":3,"days":{"월":"수","화":"과","수":"음","목":"수","금":"국 (도)"}},{"p":4,"days":{"월":"영","화":"영","수":"영","목":"사","금":"실"}},{"p":5,"days":{"월":"사","화":"미","수":"체","목":"과","금":"수"}},{"p":6,"days":{"월":"국","화":"미","수":"국","목":"실"}},{"p":7,"days":{}}]},{"id":"6-2","name":"6학년 2반","grade":6,"periods":[{"p":1,"days":{"월":"국","화":"수","수":"음","목":"수","금":"체 (지)"}},{"p":2,"days":{"월":"수","화":"과","수":"국","목":"사","금":"국 (도)"}},{"p":3,"days":{"월":"영","화":"미","수":"영","목":"국","금":"수"}},{"p":4,"days":{"월":"사","화":"미","수":"과","목":"음","금":"사"}},{"p":5,"days":{"월":"실","화":"영","수":"창","목":"실","금":"도"}},{"p":6,"days":{"월":"창","화":"국","수":"체","목":"과"}},{"p":7,"days":{}}]}],"rooms":[{"name":"도서실","owner":"연구부장 · 사서","filled":true,"periods":[{"p":1,"days":{"월":"1-1","화":"4-1","수":"3-2","목":"5-1"}},{"p":2,"days":{"월":"2-2","화":"1-2","목":"2-1","금":"6-2"}},{"p":3,"days":{"화":"3-1","목":"1-2","금":"6-1"}},{"p":4,"days":{"월":"5-3","화":"4-2","목":"5-2","금":"2-1"}},{"p":5,"days":{"수":"1-1","목":"2-2","금":"3-1"}},{"p":6,"days":{}}]},{"name":"과학실","owner":"과학정보부 · 과학실무사","filled":true,"periods":[{"p":1,"days":{"화":"4-2","수":"4-1","목":"3-2","금":"5-2"}},{"p":2,"days":{"화":"6-2","수":"6-1","목":"3-1","금":"5-1"}},{"p":3,"days":{"월":"3-1","화":"6-1","수":"3-2","금":"4-1"}},{"p":4,"days":{"월":"5-1","화":"5-3","수":"6-2","금":"4-2"}},{"p":5,"days":{"월":"5-2","화":"5-2","수":"5-3","목":"6-1"}},{"p":6,"days":{"월":"5-3","화":"5-1","목":"6-2","금":"방과후"}}]},{"name":"멀티미디어실","owner":"","filled":false,"periods":[{"p":1,"days":{}},{"p":2,"days":{}},{"p":3,"days":{}},{"p":4,"days":{}},{"p":5,"days":{}},{"p":6,"days":{}}]},{"name":"AI코딩 1실","owner":"과학정보부 · 코딩담당","filled":true,"periods":[{"p":1,"days":{"월":"5-1","화":"3-1","금":"2-1"}},{"p":2,"days":{"월":"5-2","화":"3-2","금":"2-2"}},{"p":3,"days":{"월":"5-3","금":"1-2"}},{"p":4,"days":{"월":"6-2","화":"4-2","금":"1-1"}},{"p":5,"days":{"월":"6-1","수":"4-1"}},{"p":6,"days":{}}]},{"name":"AI코딩 2실","owner":"과학정보부 · 코딩담당","filled":true,"periods":[{"p":1,"days":{"월":"3-1","수":"6-1","금":"4-2"}},{"p":2,"days":{"월":"3-2","수":"6-2","금":"4-1"}},{"p":3,"days":{"월":"1-2","금":"5-1"}},{"p":4,"days":{"월":"1-1","수":"2-2","금":"5-2"}},{"p":5,"days":{"수":"2-1","금":"5-3"}},{"p":6,"days":{}}]},{"name":"강당","owner":"문예체부","filled":true,"periods":[{"p":1,"days":{"월":"5-3","화":"2-1","수":"1-2","목":"5-2","금":"6-2"}},{"p":2,"days":{"월":"2-1","화":"2-2","수":"1-1","목":"5-3","금":"6-1"}},{"p":3,"days":{"월":"2-2","화":"3-2","수":"3-1","목":"4-2","금":"1-1"}},{"p":4,"days":{"월":"4-1","화":"5-1","수":"3-2","목":"4-1","금":"1-2"}},{"p":5,"days":{"월":"4-2","화":"방과후","수":"6-1","목":"3-1","금":"5-1"}},{"p":6,"days":{"월":"5-2","화":"방과후","수":"6-2","목":"방과후","금":"방과후"}},{"p":7,"days":{"목":"방과후","금":"방과후"}}]},{"name":"다목적실 (1·2·3학년 미술)","owner":"문예체부","filled":true,"periods":[{"p":1,"days":{"수":"2-2","목":"1-2","금":"3-1"}},{"p":2,"days":{"수":"2-2","목":"1-2","금":"3-1"}},{"p":3,"days":{"수":"2-1","목":"1-1","금":"3-2"}},{"p":4,"days":{"수":"2-1","목":"1-1","금":"3-2"}},{"p":5,"days":{"월":"방과후","화":"방과후"}},{"p":6,"days":{"월":"방과후","화":"방과후"}}]},{"name":"무용실 (특별실 1)","owner":"문예체부","filled":true,"periods":[{"p":1,"days":{"금":"1-1"}},{"p":2,"days":{"금":"1-2"}},{"p":3,"days":{"금":"2-1"}},{"p":4,"days":{"금":"2-2"}},{"p":5,"days":{"월":"돌봄","화":"돌봄"}},{"p":6,"days":{"월":"돌봄","화":"돌봄","수":"방과후"}}]},{"name":"미술실 (4·5·6학년 미술)","owner":"문예체부","filled":true,"periods":[{"p":1,"days":{"월":"4-1","화":"5-3","수":"5-1"}},{"p":2,"days":{"월":"4-1","화":"5-3","수":"5-1"}},{"p":3,"days":{"월":"4-2","화":"6-2","수":"5-2"}},{"p":4,"days":{"월":"4-2","화":"6-2","수":"5-2"}},{"p":5,"days":{"화":"6-1"}},{"p":6,"days":{"화":"6-1"}}]},{"name":"운동장","owner":"문예체부","filled":false,"periods":[{"p":1,"days":{}},{"p":2,"days":{}},{"p":3,"days":{}},{"p":4,"days":{}},{"p":5,"days":{}},{"p":6,"days":{}}]},{"name":"실내체육실","owner":"","filled":false,"periods":[{"p":1,"days":{}},{"p":2,"days":{}},{"p":3,"days":{}},{"p":4,"days":{}},{"p":5,"days":{}},{"p":6,"days":{}}]},{"name":"특별실 2","owner":"","filled":false,"periods":[{"p":1,"days":{}},{"p":2,"days":{}},{"p":3,"days":{}},{"p":4,"days":{}},{"p":5,"days":{}},{"p":6,"days":{}}]},{"name":"특별실 3","owner":"","filled":false,"periods":[{"p":1,"days":{}},{"p":2,"days":{}},{"p":3,"days":{}},{"p":4,"days":{}},{"p":5,"days":{}},{"p":6,"days":{}}]},{"name":"특별실 4","owner":"","filled":false,"periods":[{"p":1,"days":{}},{"p":2,"days":{}},{"p":3,"days":{}},{"p":4,"days":{}},{"p":5,"days":{}},{"p":6,"days":{}}]},{"name":"특별실 5","owner":"","filled":false,"periods":[{"p":1,"days":{}},{"p":2,"days":{}},{"p":3,"days":{}},{"p":4,"days":{}},{"p":5,"days":{}},{"p":6,"days":{}}]}],"staff":[{"name":"교과1","sub":"실과·과학·교무","group":"교과전담","short":"교과1","periods":[{"p":1,"days":{"금":"5-2과"}},{"p":2,"days":{"화":"6-2과","수":"6-1과","목":"5-2실","금":"5-1과"}},{"p":3,"days":{"월":"1-1바","화":"6-1과","수":"5-1실","목":"5-3실","금":"5-1실"}},{"p":4,"days":{"월":"5-1과","화":"5-3과","수":"6-2과","금":"5-2실"}},{"p":5,"days":{"월":"5-2과","화":"5-2과","수":"5-3과","목":"6-1과","금":"5-3실"}},{"p":6,"days":{"월":"5-3과","화":"5-1과","목":"6-2과"}}]},{"name":"교과2","sub":"영어·음악·도덕·연구","group":"교과전담","short":"교과2","periods":[{"p":1,"days":{"화":"3-2영","수":"4-2영","목":"3-1영","금":"5-1도"}},{"p":2,"days":{"월":"3-1영","화":"4-1영","수":"4-1영","목":"3-2영","금":"5-2도"}},{"p":3,"days":{"월":"6-2영","화":"4-2영","수":"6-2영","목":"4-1도","금":"5-3도"}},{"p":4,"days":{"월":"6-1영","화":"6-1영","수":"6-1영","목":"4-2도","금":"3-1음"}},{"p":5,"days":{"화":"6-2영","수":"3-1사","금":"3-2음"}},{"p":6,"days":{}}]},{"name":"교과3","sub":"국어·실과·도덕","group":"교과전담","short":"교과3","periods":[{"p":1,"days":{"월":"4-1미","수":"5-1미","목":"1-2즐","금":"3-1미"}},{"p":2,"days":{"월":"4-1미","화":"5-3창","수":"5-1미","목":"1-1즐","금":"3-1미"}},{"p":3,"days":{"월":"4-2창","화":"6-2창","수":"2-1즐","목":"1-1즐","금":"3-1창"}},{"p":4,"days":{"월":"3-2","화":"5-2창","수":"2-1즐","목":"1-1창","금":"3-2"}},{"p":5,"days":{"화":"6-1미","수":"2-2창"}},{"p":6,"days":{"화":"6-1미"}}]},{"name":"원어민 교사","sub":"협력수업","group":"지원·협력","short":"원어민","periods":[{"p":1,"days":{"화":"3-2","수":"4-2","목":"3-1"}},{"p":2,"days":{"월":"3-1","화":"4-1","수":"4-1","목":"3-2","금":"5-3"}},{"p":3,"days":{"월":"6-2","화":"4-2","수":"6-2","목":"5-1","금":"5-2"}},{"p":4,"days":{"월":"6-1","화":"6-1","수":"6-1","목":"5-3","금":"5-1"}},{"p":5,"days":{"화":"6-2","목":"5-2"}},{"p":6,"days":{}}]},{"name":"부장지원 1","sub":"1~6학년 북아트","group":"지원·협력","short":"부장지원","periods":[{"p":1,"days":{"월":"6-1","화":"1-1"}},{"p":2,"days":{"월":"6-1","화":"1-1"}},{"p":3,"days":{"월":"2-1","화":"4-1"}},{"p":4,"days":{"월":"2-1","화":"4-1"}},{"p":5,"days":{"월":"5-1","화":"3-1"}},{"p":6,"days":{"월":"5-1","화":"3-1"}}]},{"name":"예술","sub":"1·3학년 미술","group":"문예체·예술","short":"미술 1·3","periods":[{"p":1,"days":{"목":"1-2","금":"3-1"}},{"p":2,"days":{"목":"1-2","금":"3-1"}},{"p":3,"days":{"목":"1-1","금":"3-2"}},{"p":4,"days":{"목":"1-1","금":"3-2"}},{"p":5,"days":{}},{"p":6,"days":{}}]},{"name":"예술","sub":"2·4학년 미술","group":"문예체·예술","short":"미술 2·4","periods":[{"p":1,"days":{"월":"4-1","수":"2-2"}},{"p":2,"days":{"월":"4-1","수":"2-2"}},{"p":3,"days":{"월":"4-2","수":"2-1"}},{"p":4,"days":{"월":"4-2","수":"2-1"}},{"p":5,"days":{}},{"p":6,"days":{}}]},{"name":"예술","sub":"5·6학년 미술","group":"문예체·예술","short":"미술 5·6","periods":[{"p":1,"days":{"화":"5-3","수":"5-1"}},{"p":2,"days":{"화":"5-3","수":"5-1"}},{"p":3,"days":{"화":"6-2","수":"5-2"}},{"p":4,"days":{"화":"6-2","수":"5-2"}},{"p":5,"days":{"화":"6-1"}},{"p":6,"days":{"화":"6-1"}}]},{"name":"1인 1악기","sub":"소고·장구·소금 (1·2·6학년)","group":"문예체·예술","short":"소고·장구","periods":[{"p":1,"days":{"화":"1-2","수":"6-2"}},{"p":2,"days":{"화":"2-1"}},{"p":3,"days":{"화":"2-2","수":"6-1"}},{"p":4,"days":{"화":"1-1"}},{"p":5,"days":{}},{"p":6,"days":{}}]},{"name":"1인 1악기","sub":"칼림바 (3·4학년)","group":"문예체·예술","short":"칼림바","periods":[{"p":1,"days":{"월":"4-2"}},{"p":2,"days":{"월":"3-2"}},{"p":3,"days":{"월":"4-1"}},{"p":4,"days":{"월":"3-1"}},{"p":5,"days":{}},{"p":6,"days":{}}]},{"name":"1인 1악기","sub":"우쿨렐레 (5·6학년)","group":"문예체·예술","short":"우쿨렐레","periods":[{"p":1,"days":{}},{"p":2,"days":{"수":"5-3"}},{"p":3,"days":{}},{"p":4,"days":{}},{"p":5,"days":{"수":"5-1"}},{"p":6,"days":{"수":"5-2"}}]},{"name":"아르떼","sub":"무용 (예정)","group":"문예체·예술","short":"아르떼","periods":[{"p":1,"days":{"화":"4-1","목":"2-2"}},{"p":2,"days":{"화":"4-2","목":"1-1"}},{"p":3,"days":{"화":"1-2","목":"2-1"}},{"p":4,"days":{"화":"3-2","목":"3-1"}},{"p":5,"days":{}},{"p":6,"days":{}}]},{"name":"기초학력 협력교사","sub":"1~3학년 국어·수학","group":"지원·협력","short":"기초학력","periods":[{"p":1,"days":{"화":"2-2","수":"2-1","목":"2-1","금":"1-2"}},{"p":2,"days":{"화":"3-1","수":"1-1","목":"2-2","금":"1-1"}},{"p":3,"days":{"화":"1-2","수":"1-2","목":"2-1","금":"3-1"}},{"p":4,"days":{"화":"2-1","수":"3-1"}},{"p":5,"days":{}},{"p":6,"days":{}}]},{"name":"사각지대 지원수업","sub":"학년·과목별","group":"지원·협력","short":"사각지대","periods":[{"p":1,"days":{"월":"5-1","화":"6-2","수":"4-1","목":"4-1","금":"x"}},{"p":2,"days":{"월":"6-2","화":"6-1","수":"1-2","목":"2-1","금":"x"}},{"p":3,"days":{"월":"4-1","화":"5-1","수":"4-1","목":"6-1","금":"x"}},{"p":4,"days":{"월":"x","화":"3-1","목":"1-1","금":"x"}},{"p":5,"days":{}},{"p":6,"days":{}}]}],"depts":[{"id":"gyomu","name":"교무기획부","emoji":"🗂️","head":"부장 · 나이스 · 학생자치 · 교무업무지원","folder":"https://drive.google.com/drive/folders/1aNVoKwRkCc414vZ1xjqUFOWDQsmiasrs","drive":"2026 교무부"},{"id":"yeongu","name":"연구기획부","emoji":"📚","head":"부장 · 수업평가혁신 · 기초학력 · 특수교육 · 사서","folder":"https://drive.google.com/drive/folders/1aNVoKwRkCc414vZ1xjqUFOWDQsmiasrs","drive":"2026 연구부"},{"id":"saenghwal","name":"생활안전부","emoji":"🛡️","head":"부장 · 안전예방 · 상담 · 보건","folder":"https://drive.google.com/drive/folders/1aNVoKwRkCc414vZ1xjqUFOWDQsmiasrs","drive":"2026 생활안전부"},{"id":"bokji","name":"교육복지부","emoji":"💛","head":"복지 6학년부 · 지역사회교육전문가","folder":"https://drive.google.com/drive/folders/1aNVoKwRkCc414vZ1xjqUFOWDQsmiasrs","drive":"2026 복지지원부"},{"id":"jinro","name":"진로부","emoji":"🧭","head":"진로부장","folder":"","drive":"드라이브 폴더 없음"},{"id":"gwahak","name":"과학정보부","emoji":"🔬","head":"부장 · 과학·영재 · 정보업무지원","folder":"https://drive.google.com/drive/folders/1aNVoKwRkCc414vZ1xjqUFOWDQsmiasrs","drive":"2026 과학정보부"},{"id":"munye","name":"문예체부","emoji":"🎨","head":"문화예술체육부장 · 문예지원 · 체육 · 영양","folder":"https://drive.google.com/drive/folders/1aNVoKwRkCc414vZ1xjqUFOWDQsmiasrs","drive":"2026 문예체부"}],"tasks":[{"dept":"yeongu","t":"부서별 교육과정 협의록 취합·제출 (27개 업무 중 6개만 작성됨)","due":"12/08","s":"todo"},{"dept":"yeongu","t":"12/9(수) 14:40~15:20 부서별 협의회 진행 준비 · 부서부장교실","due":"12/09","s":"todo"},{"dept":"yeongu","t":"12/7(월) 오전 — 12/21~22 교육과정위원회 간식 기안","due":"12/07","s":"todo"},{"dept":"yeongu","t":"학교평가 설문 최종 160건 분석 · 자체평가 보고서","due":"12/12","s":"doing"},{"dept":"yeongu","t":"12/21~22 교육과정위원회 협의회 (14:40~15:20, 교장실)","due":"12/21","s":"todo"},{"dept":"yeongu","t":"12/29 2027 교육과정 편성·운영 교직원협의회 (14:40~15:30)","due":"12/29","s":"todo"},{"dept":"yeongu","t":"학년별 협의록 2·5·6학년 작성 독려","due":"12/10","s":"todo"},{"dept":"gyomu","t":"12/8(화) 14:40~ 학교생활기록부 기재요령 줌 연수 안내","due":"12/08","s":"todo"},{"dept":"gyomu","t":"12/10(목) 6학년 전환기 프로그램(파티쉐 체험) 1~4교시 운영","due":"12/10","s":"todo"},{"dept":"gyomu","t":"12/17(목) 졸업사정회 14:40~ 교장실","due":"12/17","s":"todo"},{"dept":"gyomu","t":"12/30(수) 2027학년도 학급편성계획 안내","due":"12/30","s":"todo"},{"dept":"gyomu","t":"가정통신문 색인목록 182호(12/4)까지 발송분 정리","due":"12/05","s":"done"},{"dept":"saenghwal","t":"12/11(금) 치유원예프로그램 집단상담 13:50~15:20","due":"12/11","s":"todo"},{"dept":"saenghwal","t":"12/4 안전 점검의 날 결과 취합 (실별 점검 파일)","due":"12/04","s":"done"},{"dept":"saenghwal","t":"상담실 비상벨 설치 건의 정리","due":"12/12","s":"doing"},{"dept":"saenghwal","t":"결핵검사 기한 12/31→11/30 변경 반영 확인","due":"12/01","s":"done"},{"dept":"bokji","t":"학생맞춤통합지원 의뢰서 취합","due":"12/12","s":"todo"},{"dept":"bokji","t":"동학년 사례협의회 일정 확정","due":"12/15","s":"todo"},{"dept":"jinro","t":"진로부 협의록 작성 (드라이브에 부서 폴더 없음 → 폴더 개설 필요)","due":"12/08","s":"todo"},{"dept":"gwahak","t":"전자칠판 5~6학년 3학급 추가 설치 일정 확인","due":"12/15","s":"doing"},{"dept":"gwahak","t":"디벗 충전함 화재예방 점검 · 계정 보안 안내","due":"12/12","s":"todo"},{"dept":"gwahak","t":"AI코딩 찾아오는 프로그램 학급 배정","due":"12/18","s":"todo"},{"dept":"munye","t":"12/31 1사1교 금융교육 시간표 확정(4·6학년)","due":"12/24","s":"todo"},{"dept":"munye","t":"예술강사·1인 1악기 5/6 시작 일정 재확인","due":"12/19","s":"doing"},{"dept":"munye","t":"문예체부 협의록 작성 (12/8 제출)","due":"12/08","s":"todo"}],"notices":[{"tag":"교육과정","t":"12/9(수) 부서별 교육과정 협의회 — 14:40~15:20 · 부서부장교실","d":"협의록은 12/8(화)까지 제출. 27개 업무 중 6개만 작성되어 있어 마감 전 점검이 필요합니다."},{"tag":"학교평가","t":"학교평가 설문 최종 160건 집계 완료","d":"학생 92 · 학부모 40 · 교원 20 · 직원 8. 별도 교육활동 만족도 4.28점(긍정 88.3%). 이제 분석과 자체평가 보고서로 정리합니다."},{"tag":"예산","t":"12/21~22 교육과정위원회 협의회 간식 기안 — 12/7(월) 오전","d":"회의는 14:40~15:20, 교장실. 기안과 예산 확인을 먼저 끝내 두면 좋습니다."},{"tag":"예산","t":"추가 기본운영비 420만 원 집행 계획 확인","d":"도서관 요청 내역과 부서별 사용 계획을 함께 취합 중입니다."}],"events":[{"date":"2026-12-07","label":"12/7(월)","t":"교육과정 학년별 협의회 — 1·3학년","m":"학년 자율 · 연구부"},{"date":"2026-12-08","label":"12/8(화)","t":"생활기록부 기재요령 줌 연수 14:40~ · 부서별 협의록 제출 마감","m":"교무부 · 연구부"},{"date":"2026-12-09","label":"12/9(수)","t":"부서별 교육과정 협의회","m":"14:40~15:20 · 부서부장교실"},{"date":"2026-12-10","label":"12/10(목)","t":"6학년 전환기(파티쉐) 1~4교시 · 2·4·5·6학년 협의회","m":"6학년 · 연구부"},{"date":"2026-12-11","label":"12/11(금)","t":"치유원예프로그램 집단상담","m":"13:50~15:20"},{"date":"2026-12-14","label":"12/14(월)","t":"기획회의","m":""},{"date":"2026-12-17","label":"12/17(목)","t":"6학년 전환기(무빙스튜디오 6-2) · 졸업사정회","m":"14:40~ · 교장실"},{"date":"2026-12-18","label":"12/18(금)","t":"교장선생님이 읽어주시는 그림책 (1학년) 2~3교시","m":""},{"date":"2026-12-21","label":"12/21(월)~22(화)","t":"교육과정위원회 협의회","m":"14:40~15:20 · 교장실"},{"date":"2026-12-25","label":"12/25(금)","t":"성탄절","m":"휴업일"},{"date":"2026-12-29","label":"12/29(화)","t":"2027 교육과정 편성·운영 교직원협의회","m":"14:40~15:30"},{"date":"2026-12-30","label":"12/30(수)","t":"2027학년도 학급편성계획 안내","m":"교무부"},{"date":"2026-12-31","label":"12/31(목)","t":"4·6학년 1사1교 금융교육","m":"1·2교시 6-1·4-1·4-2 / 3·4교시 6-2"}],"schedule":[{"name":"아침자습","time":"8:40~9:00","note":"20분 · 아침독서"},{"name":"1교시","time":"9:00~9:40","note":""},{"name":"2교시","time":"9:50~10:30","note":""},{"name":"중간놀이","time":"10:30~10:40","note":"10분"},{"name":"3교시","time":"10:40~11:20","note":""},{"name":"4교시","time":"11:30~12:10","note":""},{"name":"급식·점심","time":"12:10~13:00","note":"50분"},{"name":"5교시","time":"13:00~13:40","note":""},{"name":"6교시","time":"13:50~14:30","note":""}],"hours":[{"grade":"1·2학년","vals":[4,4,5,5,5]},{"grade":"3·4학년","vals":[5,6,5,5,5]},{"grade":"5·6학년","vals":[6,6,6,6,5]}],"readings":[{"t":"2026학년도 초등학교 교육과정 설계·운영 도움자료","s":"교육청 기본 자료 · PDF","u":"https://drive.google.com/file/d/1C0cQUvD0FKlZRpRXIqcpcMFM_SMYBYMS/view"},{"t":"2027 교육과정협의회 개편 발표자료","s":"12/3 설문 결과 · 19장","u":"https://drive.google.com/file/d/1rfBANlFlBVnZmrxzYJ7YTjTMTYQYODJk/view"},{"t":"후암교육과정 운영안 개편보고서","s":"협의 안건·결정표 · 14쪽","u":"https://drive.google.com/file/d/1lbOtu0BxpBN34uhSDhyCy1JylooN1rGh/view"},{"t":"후암교육과정 40분 개편 시나리오","s":"협의회 진행 대본 · 7쪽","u":"https://drive.google.com/file/d/1TzbJcFA_-OjUT-b5yoDY9_wgVi32HtWj/view"},{"t":"2026 후암초 학교교육과정 2.12 연수","s":"학교교육과정 편성 연수 슬라이드","u":"https://docs.google.com/presentation/d/1LOJ8QYhwX7nYwVqzECRgtC8Hk8AnXU8bD_BVGGlAThk/edit"},{"t":"2027학년도 학사일정표 옵션1·2 비교","s":"학사일정 결정용 시트","u":"https://docs.google.com/spreadsheets/d/1FcruXJ4B5e5qgkAa-tyW7YaU-QlrQ3mscTOEnWd_5rI/edit"}],"links":[{"t":"후암초 온라인 교무실 시트","s":"공지·부서·일정·자료 원본","u":"https://docs.google.com/spreadsheets/d/1N3IfMsm6uSWDRNTxaSFG9VSqoNJGNWY3T8D6kV9acfg/edit"},{"t":"교과·특별실 학급연동 시간표","s":"반별·특별실·교담이 한 파일에서 연동","u":"https://docs.google.com/spreadsheets/d/13uOtqRPE4feXA8MYkHPjorOF6zdOcI6nQ2WYQlChnVE/edit"},{"t":"일일교육계획 (2학기)","s":"하루 = 시트 1장 · 학교행사·전달사항·특별실·급식","u":"https://docs.google.com/spreadsheets/d/1VlF-lOl4nO2OJnS6pe2X-n6133elyWp8/edit"},{"t":"부장협의록","s":"매주 수 14:40 · 교장실","u":"https://docs.google.com/spreadsheets/d/1CK2HcCJ4NLVh7dHnwETHI0w_wOYECKaM/edit"},{"t":"부서별 협의록 (12/5 수정)","s":"7개 부서 · 27개 업무","u":"https://docs.google.com/document/d/1VEZqrj2e4qq55-jjRKOx3Z8b9LJEApKyAAkgSpZf-uk/edit"},{"t":"2026학년도 폴더 (전체)","s":"가정통신문·부서·행사·행정실","u":"https://drive.google.com/drive/folders/1ai8ZRli-pu-4BRCk1iST5XTQwIEX1GG4"},{"t":"2. 각 부서별 업무 폴더","s":"부서 폴더 6개","u":"https://drive.google.com/drive/folders/1aNVoKwRkCc414vZ1xjqUFOWDQsmiasrs"},{"t":"1. 2026 일일교육계획 폴더","s":"1·2학기 일일계획 + 양식","u":"https://drive.google.com/drive/folders/1H2sBRafSG7JrhKMEJ6Odlz-5vBquIATG"},{"t":"스쿨마스터","s":"학사일정·시수 편성","u":"https://schoolmaster.kr"},{"t":"티처빌 원격연수","s":"수강 현황·이수증","u":"https://www.teacherville.co.kr"}]};
+
+  var WD = ['일','월','화','수','목','금','토'];
+  var DAYS = ['월','화','수','목','금'];
+  var PERIOD_TO = ['08:40','09:00','09:50','10:40','11:30','13:00','13:50'];
+
+  var state = {
+    dept: 'all',
+    view: 'period',
+    cls: '1-1',
+    room: null,
+    staff: null
+  };
+
+  function $(s){ return document.querySelector(s); }
+  function el(tag, cls, text){
+    var n = document.createElement(tag);
+    if(cls) n.className = cls;
+    if(text != null) n.textContent = text;
+    return n;
+  }
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+
+  var toastT = null;
+  function toast(msg){
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastT);
+    toastT = setTimeout(function(){ t.classList.remove('show'); }, 1700);
+  }
+
+  /* ---------- 로컬 저장 (체크 상태) ---------- */
+  var LS = 'huam-office-v1.';
+  function lget(k, fb){
+    try{ var v = localStorage.getItem(LS + k); return v === null ? fb : JSON.parse(v); }
+    catch(e){ return fb; }
+  }
+  function lset(k, v){ try{ localStorage.setItem(LS + k, JSON.stringify(v)); }catch(e){} }
+
+  /* =========================================================
+     머리글
+     ========================================================= */
+  function header(){
+    var d = new Date();
+    $('#todayLine').textContent =
+      d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' +
+      WD[d.getDay()] + '요일 · 2026학년도 2학기';
+    $('#ttUpdated').textContent = D.timetableSource.updated;
+    $('#sheetBtn').href = D.sheet.url;
+    $('#ttOpen').href = D.timetableSource.url;
+    $('#ttOpen2').href = D.timetableSource.url;
+    $('#ttFolder').href = D.timetableSource.folder;
+  }
+
+  /* =========================================================
+     구글 시트 연동 — 웹에 게시된 시트면 실시간, 아니면 내장 데이터
+     ========================================================= */
+  function gviz(sheetName){
+    var url = 'https://docs.google.com/spreadsheets/d/' + D.sheet.id +
+      '/gviz/tq?tqx=out:json&headers=0&sheet=' + encodeURIComponent(sheetName);
+    var ctl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function(){ ctl.abort(); }, 5000) : null;
+    return fetch(url, ctl ? { signal: ctl.signal } : {})
+      .then(function(r){
+        if(!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      })
+      .then(function(txt){
+        var m = txt.match(/setResponse\(([\s\S]*)\)\s*;?\s*$/);
+        if(!m) throw new Error('not-published');
+        var j = JSON.parse(m[1]);
+        var rows = (j.table && j.table.rows) || [];
+        return rows.map(function(row){
+          return (row.c || []).map(function(c){ return (c && c.v != null) ? String(c.v) : ''; });
+        }).filter(function(r){ return r.some(function(v){ return v; }); });
+      })
+      .then(function(v){ if(timer) clearTimeout(timer); return v; })
+      .catch(function(e){ if(timer) clearTimeout(timer); throw e; });
+  }
+
+  function isHeader(r, first){
+    return r[0] === first || /^(구분|부서|날짜|번호)$/.test(r[0] || '');
+  }
+
+  function sync(){
+    var jobs = [
+      gviz('공지·전달사항').then(function(rows){
+        var out = rows.filter(function(r){ return !isHeader(r, '구분') && r[1]; })
+          .map(function(r){ return { tag: r[0] || '공지', t: r[1], d: r[2] || '' }; });
+        if(!out.length) throw new Error('empty');
+        D.notices = out;
+      }),
+      gviz('부서별 업무').then(function(rows){
+        var idx = {};
+        D.depts.forEach(function(d){ idx[d.name] = d.id; });
+        var out = rows.filter(function(r){ return !isHeader(r, '부서') && r[1]; })
+          .map(function(r){
+            return { dept: idx[r[0]] || 'yeongu', t: r[1], due: r[2] || '', s: (r[3] === '완료' ? 'done' : 'todo') };
+          });
+        if(!out.length) throw new Error('empty');
+        D.tasks = out;
+      }),
+      gviz('학교 일정').then(function(rows){
+        var out = rows.filter(function(r){ return !isHeader(r, '날짜') && r[1]; })
+          .map(function(r){ return { date: r[0] || '', label: (r[0] || '').slice(5).replace('-', '/'), t: r[1], m: r[2] || '' }; });
+        if(!out.length) throw new Error('empty');
+        D.events = out;
+      }),
+      gviz('자료·바로가기').then(function(rows){
+        var out = rows.filter(function(r){ return !isHeader(r, '구분') && r[1]; })
+          .map(function(r){ return { t: r[1], s: r[2] || '', u: r[3] || '' }; })
+          .filter(function(x){ return x.u; });
+        if(!out.length) throw new Error('empty');
+        D.links = out;
+      })
+    ];
+
+    Promise.all(jobs.map(function(p){ return p.then(function(){ return true; }, function(){ return false; }); }))
+      .then(function(res){
+        var ok = res.filter(Boolean).length;
+        var dot = $('#syncDot'), txt = $('#syncText');
+        if(ok === 0){
+          dot.className = 'dot warn';
+          txt.innerHTML = '<b>내장 데이터</b> 표시 중 · 시트를 웹에 게시하면 실시간으로 바뀝니다';
+        } else if(ok < jobs.length){
+          dot.className = 'dot ok';
+          txt.innerHTML = '<b>구글 시트 연동</b> · ' + ok + '/' + jobs.length + ' 탭 실시간, 나머지는 내장 데이터';
+        } else {
+          dot.className = 'dot ok';
+          txt.innerHTML = '<b>구글 시트 연동</b> · 4개 탭 실시간 반영 중';
+        }
+        renderNotices(); renderEvents(); renderWeek(); renderTasks(); renderLinks();
+      });
+  }
+
+  /* =========================================================
+     1) 매일 아침 3분 체크
+     ========================================================= */
+  var CHECKS = [
+    ['daily', '오늘 일일교육계획 확인', '학교행사 · 협의 및 전달사항 · 내일 행사'],
+    ['room', '특별실 예약 중복 확인', '도서실·과학실·AI코딩실·강당·미술실 10곳'],
+    ['meal', '오늘 급식 · 내일 행사', '일일교육계획 N20 식단 칸'],
+    ['wed', '수요일이면 부장협의록 안건 정리', '매주 수 14:40 · 교장실'],
+    ['mail', '발송한 가정통신문 색인목록에 번호 추가', '12/4 기준 182호까지 발송']
+  ];
+
+  function todayKey(){
+    var d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+
+  function renderChecks(){
+    var key = 'checks.' + todayKey();
+    var saved = lget(key, {});
+    var box = $('#checkCard');
+    box.textContent = '';
+    var done = 0;
+
+    CHECKS.forEach(function(c){
+      var on = !!saved[c[0]];
+      if(on) done++;
+      var row = el('div', 'checkrow' + (on ? ' on' : ''));
+      row.setAttribute('role', 'checkbox');
+      row.setAttribute('aria-checked', on ? 'true' : 'false');
+      row.tabIndex = 0;
+      var b = el('div', 'box');
+      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
+      var lbl = el('div', 'lbl', c[1]);
+      lbl.appendChild(el('small', null, c[2]));
+      row.appendChild(b);
+      row.appendChild(lbl);
+
+      function flip(){
+        var cur = lget(key, {});
+        cur[c[0]] = !cur[c[0]];
+        lset(key, cur);
+        renderChecks();
+      }
+      row.addEventListener('click', flip);
+      row.addEventListener('keydown', function(e){
+        if(e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); flip(); }
+      });
+      box.appendChild(row);
+    });
+
+    var foot = el('div', 'checkfoot');
+    foot.appendChild(el('span', null, done + ' / ' + CHECKS.length));
+    var mini = el('span', 'mini');
+    var bar = el('i');
+    bar.style.width = Math.round(done / CHECKS.length * 100) + '%';
+    mini.appendChild(bar);
+    foot.appendChild(mini);
+    foot.appendChild(el('span', null, done === CHECKS.length ? '오늘 몫 끝 🎉' : '체크는 자정에 새로 시작해요'));
+    box.appendChild(foot);
+    $('#checkCnt').textContent = new Date().getMonth() + 1 + '월 ' + new Date().getDate() + '일';
+  }
+
+  /* =========================================================
+     2) 공지
+     ========================================================= */
+  function renderNotices(){
+    var box = $('#noticeList');
+    box.textContent = '';
+    D.notices.forEach(function(n){
+      var c = el('article', 'notice');
+      c.setAttribute('data-tag', n.tag);
+      var top = el('div', 'ntop');
+      top.appendChild(el('span', 'tagchip t-' + n.tag, n.tag));
+      c.appendChild(top);
+      c.appendChild(el('h3', 'ntitle', n.t));
+      if(n.d) c.appendChild(el('p', 'ndesc', n.d));
+      box.appendChild(c);
+    });
+    $('#noticeCnt').textContent = D.notices.length + '건';
+  }
+
+  /* =========================================================
+     3) 이번 주
+     ========================================================= */
+  function dueDate(s){
+    var m = String(s || '').match(/^(?:(\d{4})-)?(\d{1,2})[\/-](\d{1,2})$/);
+    if(!m) return null;
+    var y = m[1] ? Number(m[1]) : 2026;
+    return y + '-' + pad(Number(m[2])) + '-' + pad(Number(m[3]));
+  }
+
+  function dayDiff(iso){
+    var p = String(iso).split('-');
+    if(p.length !== 3) return null;
+    var t = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    var now = new Date();
+    var a = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+    var b = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.round((a - b) / 86400000);
+  }
+
+  function renderWeek(){
+    var box = $('#weekList');
+    box.textContent = '';
+    var soon = D.events
+      .map(function(e){ return { e: e, gap: dayDiff(e.date) }; })
+      .filter(function(x){ return x.gap !== null && x.gap >= 0 && x.gap <= 7; });
+
+    if(!soon.length){
+      box.appendChild(el('div', 'emptybox', '이번 주 남은 일정이 없어요.'));
+      return;
+    }
+    soon.forEach(function(x){
+      box.appendChild(eventNode(x.e, x.gap, true));
+    });
+  }
+
+  function eventNode(e, gap, compact){
+    var wrap = el('div', 'ev' + (gap < 0 ? ' past' : ''));
+    var dt = el('div', 'dt');
+    var label = (e.label || '').replace(/\(.*?\)/g, '').trim();
+    dt.appendChild(document.createTextNode(label || e.date));
+    if(e.m && !compact){
+      var m = String(e.m).match(/(\d{1,2}:\d{2})/);
+      if(m) dt.appendChild(el('small', null, m[1]));
+    }
+    var body = el('div', 'evbody');
+    body.appendChild(el('div', 'evt', e.t));
+    if(e.m) body.appendChild(el('p', 'evm', e.m));
+    var dd = el('span', 'dday');
+    if(gap === 0){ dd.className = 'dday today'; dd.textContent = '오늘'; }
+    else if(gap > 0){ dd.className = 'dday' + (gap <= 3 ? ' soon' : ''); dd.textContent = 'D-' + gap; }
+    else { dd.className = 'dday'; dd.textContent = '지남'; }
+    wrap.appendChild(dt);
+    wrap.appendChild(body);
+    wrap.appendChild(dd);
+    return wrap;
+  }
+
+  function renderEvents(){
+    var box = $('#eventList');
+    box.textContent = '';
+    var today = new Date();
+    var thisMonth = today.getMonth() + 1;
+    var list = D.events.filter(function(e){
+      var p = String(e.date).split('-');
+      return p.length === 3 ? Number(p[1]) === thisMonth : true;
+    });
+    list.forEach(function(e){ box.appendChild(eventNode(e, dayDiff(e.date), false)); });
+    $('#eventCnt').textContent = list.length + '건';
+  }
+
+  /* =========================================================
+     4) 부서별 업무
+     ========================================================= */
+  function deptById(id){
+    for(var i = 0; i < D.depts.length; i++) if(D.depts[i].id === id) return D.depts[i];
+    return null;
+  }
+
+  function renderDeptChips(){
+    var box = $('#deptChips');
+    box.textContent = '';
+    var mk = function(id, label){
+      var b = el('button', 'chip' + (state.dept === id ? ' on' : ''), label);
+      b.type = 'button';
+      b.addEventListener('click', function(){
+        state.dept = id;
+        renderDeptChips();
+        renderDeptCard();
+        renderTasks();
+      });
+      box.appendChild(b);
+    };
+    var total = D.tasks.length;
+    mk('all', '전체 ' + total);
+    D.depts.forEach(function(d){
+      var n = D.tasks.filter(function(t){ return t.dept === d.id; }).length;
+      mk(d.id, d.emoji + ' ' + d.name.replace('기획부', '').replace('부', '') + ' ' + n);
+    });
+  }
+
+  function renderDeptCard(){
+    var card = $('#deptCard');
+    card.textContent = '';
+    if(state.dept === 'all'){
+      card.appendChild(el('div', 'deptemoji', '🏫'));
+      var b = el('div', '', '');
+      b.appendChild(el('h3', null, '부서를 골라 보세요'));
+      b.appendChild(el('p', null, '7개 부서 · 27개 업무. 부서별 할 일과 드라이브 폴더를 한 화면에서 봅니다.'));
+      card.appendChild(b);
+      return;
+    }
+    var d = deptById(state.dept);
+    if(!d) return;
+    card.appendChild(el('div', 'deptemoji', d.emoji));
+    var info = el('div', '');
+    info.appendChild(el('h3', null, d.name));
+    info.appendChild(el('p', null, d.head));
+    var acts = el('div', 'acts');
+    if(d.folder){
+      var a = el('a', 'btn tiny soft', '📂 ' + d.drive + ' 폴더');
+      a.href = d.folder; a.target = '_blank'; a.rel = 'noopener';
+      acts.appendChild(a);
+    } else {
+      acts.appendChild(el('span', 'pill due', d.drive));
+    }
+    card.appendChild(info);
+    card.appendChild(acts);
+  }
+
+  function taskKey(t){ return 'task.' + t.dept + '.' + t.t; }
+
+  function renderTasks(){
+    var box = $('#taskList');
+    box.textContent = '';
+    var all = D.tasks;
+    var shown = state.dept === 'all' ? all : all.filter(function(t){ return t.dept === state.dept; });
+    var done = shown.filter(function(t){ return lget(taskKey(t), t.s) === 'done'; }).length;
+    $('#deptCnt').textContent = all.length + '개 업무';
+    var label = state.dept === 'all' ? '전체' : deptById(state.dept).name;
+    $('#progText').textContent = label + ' ' + shown.length + '개 · 완료 ' + done;
+    $('#progBar').style.width = shown.length ? Math.round(done / shown.length * 100) + '%' : '0%';
+
+    if(!shown.length){
+      box.appendChild(el('div', 'emptybox', '이 부서에 올린 업무가 아직 없어요.'));
+      return;
+    }
+
+    var sorted = shown.slice().sort(function(a, b){
+      var ad = lget(taskKey(a), a.s) === 'done' ? 1 : 0;
+      var bd = lget(taskKey(b), b.s) === 'done' ? 1 : 0;
+      if(ad !== bd) return ad - bd;
+      return String(a.due).localeCompare(String(b.due));
+    });
+
+    sorted.forEach(function(t){
+      var st = lget(taskKey(t), t.s);
+      var isDone = st === 'done';
+      var row = el('div', 'trow' + (isDone ? ' done' : ''));
+
+      var tick = el('button', 'tick');
+      tick.type = 'button';
+      tick.setAttribute('aria-label', isDone ? '완료 취소' : '완료로 표시');
+      tick.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
+      tick.addEventListener('click', function(){
+        lset(taskKey(t), isDone ? 'todo' : 'done');
+        renderTasks();
+        toast(isDone ? '진행 중으로 되돌렸어요' : '완료로 표시했어요');
+      });
+
+      var body = el('div', 'tbody');
+      body.appendChild(el('div', 'tt', t.t));
+
+      var meta = el('div', 'tmeta');
+      var d = deptById(t.dept);
+      if(d) meta.appendChild(el('span', 'pill', d.emoji + ' ' + d.name));
+      var gap = dayDiff(dueDate(t.due));
+      var due = el('span', 'pill due' + (gap !== null && gap >= 0 && gap <= 2 && !isDone ? ' hot' : ''), (t.due ? '~' + t.due : '기한 없음'));
+      meta.appendChild(due);
+      if(isDone) meta.appendChild(el('span', 'pill done', '완료'));
+      body.appendChild(meta);
+
+      row.appendChild(tick);
+      row.appendChild(body);
+      box.appendChild(row);
+    });
+  }
+
+  /* =========================================================
+     5) 시간표
+     ========================================================= */
+  function subjClass(s){
+    var t = String(s || '');
+    if(/^국/.test(t)) return 'c-kor';
+    if(/^수/.test(t)) return 'c-mat';
+    if(/^영/.test(t)) return 'c-eng';
+    if(/^(과|과학)/.test(t)) return 'c-sci';
+    if(/^사/.test(t)) return 'c-soc';
+    if(/^(도|도덕)/.test(t)) return 'c-mor';
+    if(/^체/.test(t)) return 'c-pe';
+    if(/^음/.test(t)) return 'c-mus';
+    if(/^(미|미술)/.test(t)) return 'c-art';
+    if(/^(실|실과)/.test(t)) return 'c-sil';
+    if(/^창/.test(t)) return 'c-chg';
+    if(/^(바|슬|즐)/.test(t)) return 'c-els';
+    return 'c-etc';
+  }
+
+  function todayDow(){
+    var d = new Date().getDay();
+    return d >= 1 && d <= 5 ? WD[d] : null;
+  }
+
+  function grid(periods, render, opt){
+    opt = opt || {};
+    var wrap = el('div', 'ttwrap');
+    var g = el('div', 'tt');
+    // header
+    g.appendChild(el('div', 'tt-h', '교시'));
+    var td = todayDow();
+    DAYS.forEach(function(d){
+      var h = el('div', 'tt-h' + (d === td ? ' today' : ''), d);
+      g.appendChild(h);
+    });
+    // rows
+    var maxP = 6;
+    periods.forEach(function(p){ if(p.p > maxP) maxP = p.p; });
+    for(var i = 1; i <= (opt.rows || maxP); i++){
+      var p = periods.filter(function(x){ return x.p === i; })[0] || { p: i, days: {} };
+      var label = el('div', 'tt-p');
+      label.appendChild(document.createTextNode(i + '교시'));
+      var tm = PERIOD_TO[i] || '';
+      if(tm) label.appendChild(el('small', null, tm));
+      g.appendChild(label);
+      DAYS.forEach(function(d){
+        var v = p.days[d];
+        g.appendChild(render(v, d, i));
+      });
+    }
+    wrap.appendChild(g);
+    return wrap;
+  }
+
+  function subjectCell(v){
+    var c = el('div', 'cell');
+    if(!v){
+      c.className = 'cell empty';
+      return c;
+    }
+    c.className = 'cell ' + subjClass(v);
+    var m = String(v).match(/^(.*?)\s*\(([^)]*)\)\s*$/);
+    if(m){
+      c.appendChild(document.createTextNode(m[1].trim()));
+      var b = el('span', 'badge', m[2].replace(/\./g, '·').trim());
+      c.appendChild(b);
+    } else {
+      c.appendChild(document.createTextNode(v));
+    }
+    return c;
+  }
+
+  function classCell(v){
+    var c = el('div', 'cell');
+    if(!v){
+      c.className = 'cell empty';
+      return c;
+    }
+    var isClass = /^\d-\d$/.test(v);
+    c.className = 'cell ' + (isClass ? 'c-mat' : (v === '방과후' ? 'c-chg' : v === '돌봄' ? 'c-pe' : 'c-sil'));
+    c.appendChild(document.createTextNode(isClass ? v + '반' : v));
+    return c;
+  }
+
+  function nameCell(v){
+    var c = el('div', 'cell');
+    if(!v){ c.className = 'cell empty'; return c; }
+    // 교담: "5-2과" 처럼 학년-반+과목, 또는 "5-1(양희진)" 같은 형태
+    var m = String(v).match(/^(\d-\d)\s*(.*)$/);
+    if(m){
+      var box = el('div', '');
+      box.style.display = 'flex';
+      box.style.flexDirection = 'column';
+      box.style.gap = '1px';
+      c.className = 'cell ' + subjClass(m[2] || '');
+      var top = el('span', '', m[1] + '반');
+      top.style.fontSize = '12.5px';
+      c.appendChild(top);
+      if(m[2]){
+        var sub = el('em', '', m[2].replace(/\(.*?\)/g, ''));
+        c.appendChild(sub);
+      }
+      return c;
+    }
+    c.className = 'cell c-etc';
+    c.appendChild(document.createTextNode(v));
+    return c;
+  }
+
+  function renderPeriodView(){
+    var box = $('#ttPeriod');
+    box.textContent = '';
+
+    box.appendChild(el('p', 'ttnote', '2026학년도 시정표 (40분 수업) · 출처: 요일별 수업시수 및 시정표 안내(2026-4호)'));
+    var list = el('div', 'sched');
+    list.style.marginTop = '8px';
+
+    D.schedule.forEach(function(s){
+      var cls = 'schedrow';
+      if(/교시/.test(s.name) && /^[1-6]/.test(s.name)) cls += ' big';
+      if(/급식|점심/.test(s.name)) cls += ' meal';
+      var row = el('div', cls);
+      row.appendChild(el('b', null, s.name));
+      row.appendChild(el('span', 'tm', s.time));
+      if(s.note) row.appendChild(el('small', null, s.note));
+      list.appendChild(row);
+    });
+    box.appendChild(list);
+
+    box.appendChild(el('p', 'ttnote', '요일별 수업시수(교시 수)'));
+    var h = el('div', 'hourtable');
+    h.appendChild(el('div', 'hd', '학년'));
+    DAYS.forEach(function(d){ h.appendChild(el('div', 'hd', d)); });
+    D.hours.forEach(function(g){
+      h.appendChild(el('div', 'gd', g.grade));
+      g.vals.forEach(function(v){ h.appendChild(el('div', '', v + '교시')); });
+    });
+    box.appendChild(h);
+
+    $('#ttNote').textContent = '시정표를 바꾸는 날(대운동회·단축수업 등)은 연구부 ‘18. 일과 변경(시정) 기안’과 그날 일일교육계획 시트를 함께 확인하세요.';
+  }
+
+  function renderClassView(){
+    var box = $('#ttClass');
+    box.textContent = '';
+
+    var chips = el('div', 'chips');
+    D.classes.forEach(function(c){
+      var b = el('button', 'chip sm' + (state.cls === c.id ? ' on' : ''), c.id + '반');
+      b.type = 'button';
+      b.title = c.name;
+      b.addEventListener('click', function(){
+        state.cls = c.id;
+        renderClassView();
+      });
+      chips.appendChild(b);
+    });
+    box.appendChild(chips);
+
+    var c = D.classes.filter(function(x){ return x.id === state.cls; })[0] || D.classes[0];
+    if(!c){ box.appendChild(el('div', 'emptybox', '시간표 자료가 없습니다.')); return; }
+
+    box.appendChild(el('p', 'ttnote', c.name + ' · 과목 괄호는 특별실·지원수업 표시(원본 그대로)'));
+    box.appendChild(grid(c.periods, subjectCell, { rows: 6 }));
+    $('#ttNote').textContent = '반별 시간표는 원본 시트 1번 ‘기초시간표’에서 과목을 입력하면 자동으로 채워지는 2번 시트와 같은 내용입니다.';
+  }
+
+  function renderRoomView(){
+    var box = $('#ttRoom');
+    box.textContent = '';
+
+    var filled = D.rooms.filter(function(r){ return r.filled; });
+    var empty = D.rooms.filter(function(r){ return !r.filled; });
+    if(state.room === null) state.room = filled.length ? filled[0].name : null;
+
+    var chips = el('div', 'chips');
+    filled.forEach(function(r){
+      var b = el('button', 'chip sm' + (state.room === r.name ? ' on' : ''), r.name);
+      b.type = 'button';
+      b.addEventListener('click', function(){
+        state.room = r.name;
+        renderRoomView();
+      });
+      chips.appendChild(b);
+    });
+    box.appendChild(chips);
+
+    var r = filled.filter(function(x){ return x.name === state.room; })[0] || filled[0];
+    if(!r){ box.appendChild(el('div', 'emptybox', '특별실 시간표 자료가 없습니다.')); return; }
+
+    box.appendChild(el('p', 'ttnote', r.name + (r.owner ? ' · ' + r.owner : '') + ' · 칸의 숫자는 ‘학년-반’'));
+    box.appendChild(grid(r.periods, classCell, { rows: 6 }));
+
+    if(empty.length){
+      $('#ttNote').textContent = '예약이 비어 있는 특별실: ' + empty.map(function(x){ return x.name; }).join(' · ') +
+        ' — 원본 시트 3번 ‘특별실 시간표’에서 바로 확인할 수 있습니다.';
+    }
+  }
+
+  function renderStaffView(){
+    var box = $('#ttStaff');
+    box.textContent = '';
+
+    if(state.staff === null && D.staff.length) state.staff = D.staff[0].short;
+
+    var chips = el('div', 'chips');
+    D.staff.forEach(function(s){
+      var b = el('button', 'chip sm' + (state.staff === s.short ? ' on' : ''), s.short);
+      b.type = 'button';
+      b.title = s.name + ' · ' + s.sub;
+      b.addEventListener('click', function(){
+        state.staff = s.short;
+        renderStaffView();
+      });
+      chips.appendChild(b);
+    });
+    box.appendChild(chips);
+
+    var s = D.staff.filter(function(x){ return x.short === state.staff; })[0] || D.staff[0];
+    if(!s){ box.appendChild(el('div', 'emptybox', '교담 시간표 자료가 없습니다.')); return; }
+
+    box.appendChild(el('p', 'ttnote', s.name + ' · ' + s.sub + ' (이름·연락처는 넣지 않고 담당 구분으로 표시)'));
+    box.appendChild(grid(s.periods, nameCell, { rows: 6 }));
+    $('#ttNote').textContent = '교담·강사 시간표는 원본 시트 4~7번(교과 교사 및 특수반 · 문예체 강사 · 코딩강사 · 협력강사) 내용을 옮겨 왔습니다.';
+  }
+
+  function renderTimetable(){
+    $('#ttPeriod').hidden = state.view !== 'period';
+    $('#ttClass').hidden  = state.view !== 'class';
+    $('#ttRoom').hidden   = state.view !== 'room';
+    $('#ttStaff').hidden  = state.view !== 'staff';
+
+    if(state.view === 'period') renderPeriodView();
+    if(state.view === 'class')  renderClassView();
+    if(state.view === 'room')   renderRoomView();
+    if(state.view === 'staff')  renderStaffView();
+  }
+
+  document.querySelectorAll('.seg button').forEach(function(b){
+    b.addEventListener('click', function(){
+      state.view = b.getAttribute('data-v');
+      document.querySelectorAll('.seg button').forEach(function(x){
+        var on = x === b;
+        x.classList.toggle('on', on);
+        x.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      renderTimetable();
+    });
+  });
+
+  /* =========================================================
+     6) 자료
+     ========================================================= */
+  var ICONS = ['mint', 'sky', 'peach', 'butter', 'lav', 'mint'];
+
+  function linkNode(item, i){
+    var a = el('a', 'linkcard');
+    a.href = item.u || '#';
+    a.target = '_blank';
+    a.rel = 'noopener';
+    var ic = el('span', 'licon ' + ICONS[i % ICONS.length], item.icon || '📄');
+    var body = el('span', 'lbody');
+    body.appendChild(el('b', null, item.t));
+    body.appendChild(el('small', null, item.s || ''));
+    a.appendChild(ic);
+    a.appendChild(body);
+    return a;
+  }
+
+  function renderReadings(){
+    var box = $('#readingList');
+    box.textContent = '';
+    var icons = ['📘', '📊', '📝', '🎤', '🖥️', '🗓️'];
+    D.readings.forEach(function(r, i){
+      var a = el('a', 'linkcard');
+      a.href = r.u; a.target = '_blank'; a.rel = 'noopener';
+      a.appendChild(el('span', 'licon ' + ICONS[i % ICONS.length], icons[i % icons.length]));
+      var b = el('span', 'lbody');
+      b.appendChild(el('b', null, r.t));
+      b.appendChild(el('small', null, r.s));
+      a.appendChild(b);
+      box.appendChild(a);
+    });
+  }
+
+  function renderLinks(){
+    var box = $('#linkList');
+    box.textContent = '';
+    var icons = ['📗', '🕘', '📋', '🗒️', '📑', '📂', '📁', '📁', '🏫', '🎓'];
+    D.links.forEach(function(l, i){
+      var a = el('a', 'linkcard');
+      a.href = l.u; a.target = '_blank'; a.rel = 'noopener';
+      a.appendChild(el('span', 'licon ' + ICONS[i % ICONS.length], icons[i % icons.length]));
+      var b = el('span', 'lbody');
+      b.appendChild(el('b', null, l.t));
+      b.appendChild(el('small', null, l.s || ''));
+      a.appendChild(b);
+      box.appendChild(a);
+    });
+    $('#linkCnt').textContent = D.links.length + '개';
+  }
+
+  /* =========================================================
+     탭
+     ========================================================= */
+  function showTab(name){
+    document.querySelectorAll('.tab').forEach(function(b){
+      var on = b.getAttribute('data-tab') === name;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    document.querySelectorAll('.panel').forEach(function(p){
+      p.hidden = p.id !== 'p-' + name;
+    });
+    try{ sessionStorage.setItem('huam.tab', name); }catch(e){}
+    window.scrollTo(0, 0);
+  }
+
+  document.querySelectorAll('.tab').forEach(function(b){
+    b.addEventListener('click', function(){ showTab(b.getAttribute('data-tab')); });
+  });
+
+  $('#goCal').addEventListener('click', function(){
+    showTab('cal');
+    setTimeout(function(){
+      var s = $('.sourcecard');
+      if(s) s.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  });
+
+  /* =========================================================
+     시작
+     ========================================================= */
+  function boot(){
+    header();
+    renderChecks();
+    renderDeptChips();
+    renderDeptCard();
+    renderNotices();
+    renderWeek();
+    renderEvents();
+    renderTasks();
+    renderReadings();
+    renderLinks();
+    renderTimetable();
+
+    var saved = null;
+    try{ saved = sessionStorage.getItem('huam.tab'); }catch(e){}
+    if(saved && document.getElementById('p-' + saved)) showTab(saved);
+
+    sync();
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
