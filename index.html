@@ -934,7 +934,7 @@
   function loadRemote(silent) {
     if (!API) {
       net.online = false;
-      showConnectButton(true);
+      showConnectButton(false);
       setSync('warn', '<b>둘러보기 모드</b> · 아직 저장 연결 전이라 내장 데이터를 보여 줍니다 ' +
         '<span class="syncsep"></span> <button type="button" class="linkbtn" data-connect="1">연결 방법</button>');
       return Promise.resolve(false);
