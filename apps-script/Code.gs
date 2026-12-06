@@ -492,6 +492,7 @@ function fillIds_(sh, layout, type) {
   var width = Math.max(layout.header.length, layout.idCol + 1);
   var vals = sh.getRange(2, 1, lastRow - 1, width).getValues();
   var ids = [];
+  var seen = {};
   var changed = 0;
   for (var r = 0; r < vals.length; r++) {
     var row = vals[r];
@@ -500,7 +501,12 @@ function fillIds_(sh, layout, type) {
       if (c !== layout.idCol && trim_(row[c])) { hasContent = true; break; }
     }
     var id = trim_(row[layout.idCol]);
-    if (!id && hasContent) { id = newId_(TYPES[type]); changed += 1; }
+    if (!id && hasContent) {
+      do { id = newId_(TYPES[type]); } while (seen[id]);
+      seen[id] = true;
+      changed += 1;
+    }
+    if (id) seen[id] = true;
     ids.push([id]);
   }
   if (changed) sh.getRange(2, layout.idCol + 1, ids.length, 1).setValues(ids);
@@ -605,9 +611,12 @@ function normalStatus_(v) {
   return '진행중';
 }
 
+var __idSeq = 0;
 function newId_(t) {
   var prefix = t === TYPES.notice ? 'n' : t === TYPES.task ? 't' : t === TYPES.event ? 'e' : 'l';
-  return prefix + '-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 1296).toString(36);
+  __idSeq = (__idSeq + 1) % 1000000;
+  return prefix + '-' + Date.now().toString(36) + '-' +
+    __idSeq.toString(36) + '-' + Math.random().toString(36).slice(2, 6);
 }
 
 function nowDate_() {
