@@ -801,7 +801,7 @@
     if (text != null) n.textContent = text;
     return n;
   }
-  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function pad(n) { n = Number(n); return (n < 10 ? '0' : '') + n; }
 
   var toastT = null;
   function toast(msg) {
@@ -1135,7 +1135,7 @@
       if (pinDiff) return pinDiff;
       var ad = isoOf(a.date), bd = isoOf(b.date);
       if (ad && bd && ad !== bd) return ad < bd ? 1 : -1;
-      return (b.row || 0) - (a.row || 0);
+      return (a.row || 0) - (b.row || 0);
     });
     if (!list.length) {
       box.appendChild(emptyBox('아직 적어 둔 공지가 없어요.<br>위의 <b>＋ 새 공지</b>로 첫 공지를 써 보세요.'));
