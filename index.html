@@ -596,6 +596,15 @@
   .guide li{ margin:3px 0; }
   .guide b{ color:var(--ink); }
   .guide-note{ font-size:11.5px; color:var(--ink-3); }
+
+  /* 새로 쓴 카드 강조 */
+  .flash{ animation:flash 1.8s ease; }
+  @keyframes flash{
+    0%, 55%{ box-shadow:0 0 0 3px rgba(62,154,123,.5); }
+    100%{ box-shadow:var(--shadow); }
+  }
+  @media (prefers-reduced-motion: reduce){ .flash{ animation:none; outline:2px solid var(--mint-deep); } }
+  .linkbtn.danger{ color:var(--rose-fg); font-size:12px; font-weight:800; background:transparent; border:0; padding:6px 0; cursor:pointer; text-decoration:underline; }
 </style>
 </head>
 <body>
@@ -956,6 +965,7 @@
     return apiCall(payload).then(function (j) {
       return loadRemote(true).then(function () {
         toast(okMsg || '저장했어요');
+        if (j && j.item && j.item.id) revealItem(j.item.id);
         return j;
       });
     }).catch(function (err) {
@@ -963,6 +973,17 @@
       toast('저장하지 못했어요 · ' + String(err.message || err));
       return loadRemote(true).then(function () { throw err; });
     });
+  }
+
+  /** 새로 쓴 카드가 화면 밖에 있으면 그리로 데려간다 */
+  function revealItem(id) {
+    setTimeout(function () {
+      var node = document.querySelector('[data-id="' + String(id).replace(/"/g, '') + '"]');
+      if (!node) return;
+      try { node.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { node.scrollIntoView(); }
+      node.classList.add('flash');
+      setTimeout(function () { node.classList.remove('flash'); }, 1800);
+    }, 120);
   }
 
   /* =======================================================================
@@ -1144,6 +1165,7 @@
     }
     list.forEach(function (n, i) {
       var c = el('article', 'notice');
+      if (n.id) c.setAttribute('data-id', n.id);
       c.setAttribute('data-tag', n.dept || '공지');
       var acc = ACCENTS[i % ACCENTS.length];
       c.style.setProperty('--acc', acc[0]);
@@ -1177,6 +1199,7 @@
 
   function eventNode(e, gap, compact) {
     var wrap = el('div', 'ev' + (gap < 0 ? ' past' : ''));
+    if (e.id) wrap.setAttribute('data-id', e.id);
     var dt = el('div', 'dt');
     dt.appendChild(document.createTextNode(shortOf(e.date) || e.date));
     if (e.dow) dt.appendChild(el('small', null, e.dow));
@@ -1330,6 +1353,7 @@
 
     sorted.forEach(function (t) {
       var row = el('div', 'trow' + (t.done ? ' done' : ''));
+      if (t.id) row.setAttribute('data-id', t.id);
 
       var tick = el('button', 'tick');
       tick.type = 'button';
@@ -1714,6 +1738,20 @@
     input.spellcheck = false;
     fld.appendChild(input);
     body.appendChild(fld);
+
+    if (API) {
+      var off = el('button', 'linkbtn danger', '이 기기의 연결 해제');
+      off.type = 'button';
+      off.style.gridColumn = '1 / -1';
+      off.style.justifySelf = 'start';
+      off.addEventListener('click', function () {
+        lset('api', '');
+        try { localStorage.removeItem(LS + 'api'); } catch (e) {}
+        toast('연결을 해제했어요');
+        setTimeout(function () { location.reload(); }, 500);
+      });
+      body.appendChild(off);
+    }
 
     $('#edSave').textContent = '연결';
     $('#edSave').dataset.mode = 'connect';
