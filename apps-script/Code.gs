@@ -38,7 +38,9 @@
 
 var SHEET_ID = '1N3IfMsm6uSWDRNTxaSFG9VSqoNJGNWY3T8D6kV9acfg';
 var ID_HEADER = 'ID';
-var TZ_FALLBACK = 'Asia/Seoul';
+/* 날짜는 한국 시간 기준으로 적는다. (이 시트의 시간대 설정이 GMT로 되어 있어도
+   한국 날짜로 저장되도록 스크립트에서 직접 정한다) */
+var TZ = 'Asia/Seoul';
 
 /** 웹에서 다루는 네 가지 목록과, 시트 칸 이름들 */
 var TYPES = {
@@ -621,7 +623,7 @@ function nowStr_() {
 }
 
 function tz_() {
-  try { return Session.getScriptTimeZone() || TZ_FALLBACK; } catch (err) { return TZ_FALLBACK; }
+  return TZ;
 }
 
 function isoDate_(v) {
