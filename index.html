@@ -1881,7 +1881,7 @@
     }
   };
 
-  var editing = { type: null, item: null };
+  var editing = { type: null, item: null, isEdit: false };
 
   function openConnect() {
     var body = $('#edFields');
@@ -1941,8 +1941,9 @@
     if (!f) return;
     editing.type = type;
     editing.item = item || null;
+    editing.isEdit = !!(item && (item.id || item.row));
 
-    $('#edTitle').textContent = item ? f.edit : f.add;
+    $('#edTitle').textContent = editing.isEdit ? f.edit : f.add;
     $('#edSave').textContent = '저장';
     $('#edSave').dataset.mode = 'edit';
     $('#edCancel').textContent = '취소';
@@ -2045,6 +2046,7 @@
     document.body.classList.remove('sheetopen');
     editing.type = null;
     editing.item = null;
+    editing.isEdit = false;
   }
 
   function readForm(type) {
@@ -2097,10 +2099,10 @@
       return;
     }
 
-    if (!API) { saveLocal(item, editing.item); return; }
+    if (!API) { saveLocal(item, editing.isEdit ? editing.item : null); return; }
 
     var payload;
-    if (editing.item) {
+    if (editing.isEdit) {
       payload = { action: 'update', type: type, item: item };
       if (editing.item.id) payload.id = editing.item.id;
       else if (editing.item.row) payload.row = editing.item.row;
