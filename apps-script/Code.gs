@@ -42,7 +42,7 @@ var ID_HEADER = 'ID';
    한국 날짜로 저장되도록 스크립트에서 직접 정한다) */
 var TZ = 'Asia/Seoul';
 
-/** 웹에서 다루는 네 가지 목록과, 시트 칸 이름들 */
+/** 웹에서 다루는 다섯 가지 목록과, 시트 칸 이름들 */
 var TYPES = {
   notice: {
     sheet: '공지·전달사항',
@@ -93,6 +93,18 @@ var TYPES = {
       note: ['비고']
     },
     required: ['title']
+  },
+  res: {
+    sheet: '특별실 예약',
+    headers: ['날짜', '특별실', '교시', '학반·용도', '비고'],
+    cols: {
+      date: ['날짜'],
+      room: ['특별실', '장소'],
+      period: ['교시'],
+      label: ['학반·용도', '학반', '용도'],
+      note: ['비고']
+    },
+    required: ['date', 'room', 'period', 'label']
   }
 };
 
@@ -163,7 +175,8 @@ function setup() {
 function diagnose() {
   var out = readAll_();
   var msg = '공지 ' + out.notices.length + '건 · 업무 ' + out.tasks.length +
-    '건 · 일정 ' + out.events.length + '건 · 자료 ' + out.links.length + '건';
+    '건 · 일정 ' + out.events.length + '건 · 자료 ' + out.links.length + '건' +
+    ' · 특별실 예약 ' + (out.reservations || []).length + '건';
   try { Logger.log(msg); } catch (ignore) {}
   return msg;
 }
@@ -182,7 +195,7 @@ function readAll_() {
     }
   };
   var names = Object.keys(TYPES);
-  var bucket = { notice: [], task: [], event: [], link: [] };
+  var bucket = { notice: [], task: [], event: [], link: [], res: [] };
   for (var i = 0; i < names.length; i++) {
     var type = names[i];
     bucket[type] = readType_(type);
@@ -191,6 +204,8 @@ function readAll_() {
   out.tasks = bucket.task;
   out.events = bucket.event;
   out.links = bucket.link;
+  out.reservations = bucket.res;
+  out.resTab = TYPES.res.sheet;
 
   var tt = readTimetable_();
   if (tt.schedule.length) out.schedule = tt.schedule;
@@ -355,6 +370,10 @@ function cleanValues_(t, item, base) {
   if (t === TYPES.event) {
     out.date = out.date ? dateCell_(out.date, 'iso') : '';
     out.dow = out.date ? dowOf_(out.date) : '';
+  }
+  if (t === TYPES.res) {
+    out.date = out.date ? dateCell_(out.date, 'iso') : '';
+    out.period = String(out.period || '').replace(/[^0-9]/g, '');
   }
   return out;
 }
@@ -613,7 +632,8 @@ function normalStatus_(v) {
 
 var __idSeq = 0;
 function newId_(t) {
-  var prefix = t === TYPES.notice ? 'n' : t === TYPES.task ? 't' : t === TYPES.event ? 'e' : 'l';
+  var prefix = t === TYPES.notice ? 'n' : t === TYPES.task ? 't' : t === TYPES.event ? 'e'
+    : t === TYPES.res ? 'r' : 'l';
   __idSeq = (__idSeq + 1) % 1000000;
   return prefix + '-' + Date.now().toString(36) + '-' +
     __idSeq.toString(36) + '-' + Math.random().toString(36).slice(2, 6);
