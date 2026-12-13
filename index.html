@@ -2229,7 +2229,13 @@
     loadRemote(true);
   }
 
-  boot();
+  try { boot(); } catch (err) {
+    var pre = document.createElement('pre');
+    pre.id = 'bootErr';
+    pre.style.cssText = 'padding:12px;background:#fee;color:#900;font-size:12px;white-space:pre-wrap';
+    pre.textContent = 'BOOT ERROR: ' + (err && err.stack ? err.stack : err);
+    document.body.appendChild(pre);
+  }
 })();
 </script>
 </body>
