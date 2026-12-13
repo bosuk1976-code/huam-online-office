@@ -653,17 +653,13 @@
         <p class="sub" id="todayLine">오늘</p>
       </div>
     </div>
-    <div class="heroActs">
-      <a class="btn" id="sheetBtn" target="_blank" rel="noopener">✏️ 구글 시트에서 수정하기</a>
-    </div>
   </div>
 
   <div class="syncbar">
     <span class="dot" id="syncDot"></span>
     <span id="syncText"><b>구글 시트</b> 확인 중…</span>
     <span class="spacer2"></span>
-    <button class="iconlink" type="button" id="connectBtn" hidden>🔌 연결</button>
-    <button class="iconlink" type="button" id="refreshBtn">🔄 새로고침</button>
+    <button class="iconlink" type="button" id="refreshBtn" hidden>🔄 새로고침</button>
   </div>
 </div>
 
@@ -938,8 +934,7 @@
     if (!API) {
       net.online = false;
       showConnectButton(false);
-      setSync('warn', '<b>둘러보기 모드</b> · 아직 저장 연결 전이라 내장 데이터를 보여 줍니다 ' +
-        '<span class="syncsep"></span> <button type="button" class="linkbtn" data-connect="1">연결 방법</button>');
+      setSync('warn', '<b>미리보기</b> · 여기서 쓴 내용은 이 브라우저에만 저장됩니다');
       return Promise.resolve(false);
     }
     setBusy(true, '구글 시트에서 불러오는 중…');
@@ -1065,7 +1060,6 @@
       d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' +
       WD[d.getDay()] + '요일 · 2026학년도 2학기';
     if ($('#ttUpdated')) $('#ttUpdated').textContent = D.timetableSource ? D.timetableSource.updated : '–';
-    if (D.sheet) $('#sheetBtn').href = D.sheet.url;
     if (D.timetableSource) {
       $('#ttOpen').href = D.timetableSource.url;
       $('#ttOpen2').href = D.timetableSource.url;
@@ -1371,7 +1365,19 @@
   }
 
   function toggleTask(t) {
-    if (!API) { openConnect(); return; }
+    if (!API) {
+      var want = !t.done;
+      t.done = want;
+      t.status = want ? '완료' : '진행중';
+      var list = localStore('task');
+      list = list.map(function (x) {
+        if (x.id === t.id) { x.done = want; x.status = t.status; }
+        return x;
+      });
+      lset('local.task', list);
+      renderTasks();
+      return;
+    }
     if (net.busy) return;
     var want = !t.done;
     var payload = { action: 'toggle', type: 'task', done: want };
@@ -1851,7 +1857,6 @@
   }
 
   function openEditor(type, item) {
-    if (!API && type !== 'connect' && type !== 'res') { openConnect(); return; }
     var f = FORMS[type];
     if (!f) return;
     editing.type = type;
@@ -1935,8 +1940,8 @@
     }
 
     var hint = el('p', 'fhint');
-    hint.textContent = type === 'res' && !API
-      ? '지금은 둘러보기 모드입니다. 여기서 넣은 예약은 이 브라우저에만 보이고, 시트에 연결하면 모든 선생님 화면에 저장됩니다.'
+    hint.textContent = !API
+      ? '지금은 미리보기라 이 브라우저에만 저장됩니다. 앱 스크립트 주소를 코드에 넣으면 같은 화면에서 시트로 바로 저장됩니다.'
       : '저장하면 구글 시트의 「' + sheetNameOf(type) + '」 탭에 그대로 기록되고, 모든 선생님 화면에 보입니다.';
     body.appendChild(hint);
 
@@ -2014,7 +2019,7 @@
       return;
     }
 
-    if (!API) { saveLocal(item, editing.isEdit ? editing.item : null); return; }
+    if (!API) { localSave(type, item, editing.isEdit ? editing.item : null); return; }
 
     var payload;
     if (editing.isEdit) {
@@ -2031,6 +2036,33 @@
   function localRes() {
     var list = lget('res', []);
     return Array.isArray(list) ? list : [];
+  }
+
+  var LTYPES = { notice: 'notices', task: 'tasks', event: 'events' };
+
+  function localStore(type) {
+    var v = lget('local.' + type, []);
+    return Array.isArray(v) ? v : [];
+  }
+
+  function localSave(type, item, prev) {
+    if (type === 'res') { saveLocal(item, prev); return; }
+    var key = LTYPES[type];
+    if (!key) return;
+    var list = localStore(type);
+    var rec = {};
+    for (var k in item) rec[k] = item[k];
+    rec.id = (prev && prev.id) || ('L' + Date.now().toString(36));
+    if (type === 'task') rec.done = rec.status === '완료';
+    if (type === 'event') rec.dow = dowOf(rec.date);
+    var idx = -1;
+    list.forEach(function (x, i) { if (prev && prev.id && x.id === prev.id) idx = i; });
+    if (idx >= 0) list[idx] = rec; else list.push(rec);
+    lset('local.' + type, list);
+    D[key] = (D[key] || []).filter(function (x) { return !(prev && prev.id && x.id === prev.id); }).concat([rec]);
+    hideSheet();
+    renderAll();
+    toast((prev ? '고쳤어요' : '적었어요') + ' · 이 브라우저에만 저장');
   }
 
   function saveLocal(item, prev) {
@@ -2059,7 +2091,14 @@
         D.reservations = (D.reservations || []).filter(function (x) { return x.id !== item.id; });
         renderTimetable();
         toast('예약을 지웠어요');
-      } else { openConnect(); }
+      } else if (item && LTYPES[type]) {
+        if (!window.confirm('이 항목을 지울까요? (이 브라우저에만 저장된 내용)')) return;
+        var rest = localStore(type).filter(function (x) { return x.id !== item.id; });
+        lset('local.' + type, rest);
+        D[LTYPES[type]] = (D[LTYPES[type]] || []).filter(function (x) { return x.id !== item.id; });
+        renderAll();
+        toast('지웠어요');
+      }
       return;
     }
     var name = type === 'notice' ? '공지' : type === 'task' ? '업무' : type === 'res' ? '예약' : '일정';
@@ -2136,13 +2175,11 @@
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
-    if (t.closest('[data-connect]')) { openConnect(); return; }
     if (t.closest('#refreshBtn')) {
-      if (!API) { openConnect(); return; }
-      loadRemote(false).then(function (ok) { if (ok) toast('새로 불러왔어요'); });
+      if (API) loadRemote(false).then(function (ok) { if (ok) toast('새로 불러왔어요'); });
+      else location.reload();
       return;
     }
-    if (t.closest('#connectBtn')) { openConnect(); return; }
     if (t.closest('#addNotice')) { openEditor('notice', null); return; }
     if (t.closest('#addTask')) { openEditor('task', null); return; }
     if (t.closest('#addEvent')) { openEditor('event', null); return; }
@@ -2175,6 +2212,10 @@
     if (!API) {
       var mine = localRes();
       if (mine.length) D.reservations = (D.reservations || []).concat(mine);
+      ['notice', 'task', 'event'].forEach(function (tp) {
+        var l = localStore(tp);
+        if (l.length) D[LTYPES[tp]] = (D[LTYPES[tp]] || []).concat(l);
+      });
     }
     fillDeptList();
     header();
