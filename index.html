@@ -1061,9 +1061,12 @@
       WD[d.getDay()] + '요일 · 2026학년도 2학기';
     if ($('#ttUpdated')) $('#ttUpdated').textContent = D.timetableSource ? D.timetableSource.updated : '–';
     if (D.timetableSource) {
-      $('#ttOpen').href = D.timetableSource.url;
-      $('#ttOpen2').href = D.timetableSource.url;
-      $('#ttFolder').href = D.timetableSource.folder;
+      ['#ttOpen', '#ttOpen2'].forEach(function (sel) {
+        var a = $(sel);
+        if (a) a.href = D.timetableSource.url;
+      });
+      var f = $('#ttFolder');
+      if (f) f.href = D.timetableSource.folder;
     }
   }
 
@@ -2229,13 +2232,7 @@
     loadRemote(true);
   }
 
-  try { boot(); } catch (err) {
-    var pre = document.createElement('pre');
-    pre.id = 'bootErr';
-    pre.style.cssText = 'padding:12px;background:#fee;color:#900;font-size:12px;white-space:pre-wrap';
-    pre.textContent = 'BOOT ERROR: ' + (err && err.stack ? err.stack : err);
-    document.body.appendChild(pre);
-  }
+  boot();
 })();
 </script>
 </body>
